@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Process Entry — Bag Manufacturing ERP</title>
+<style>
+  :root{
+    --accent:#163a6b;
+    --accent2:#2563eb;
+    --accent-soft:#eff6ff;
+    --border:#cbd5e1;
+    --border-subtle:#e2e8f0;
+    --bg:#eef2f6;
+    --card:#ffffff;
+    --text:#0f172a;
+    --muted:#475569;
+    --danger:#dc2626;
+    --danger-soft:#fef2f2;
+    --ok:#15803d;
+    --ok-soft:#f0fdf4;
+    --headbg:#0f294a;
+    --shadow:0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+    --shadow-lg:0 12px 28px rgba(15,23,42,.18);
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding:0 0 calc(24px + env(safe-area-inset-bottom,0px));
+    font-size:13.5px;
+    line-height:1.45;
+  }
+
+  /* Topbar with Centered Connected + Refresh */
+  .topbar{
+    background:linear-gradient(90deg, var(--headbg) 0%, var(--accent) 100%);
+    color:#fff;
+    padding:10px 18px;
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    gap:8px 16px;
+    border-bottom:3px solid var(--accent2);
+    position:sticky;
+    top:0;
+    z-index:500;
+    box-shadow:0 2px 8px rgba(15,23,42,.15);
+  }
+  .tb-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-self:start;}
+  .appname{font-size:15px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:8px;}
+  .badge-mod{
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.22);
+    color:#e0ecff;
+    font-size:11.5px;
+    font-weight:600;
+    padding:2px 9px;
+    border-radius:999px;
+  }
+  .tb-center{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    flex-wrap:wrap;
+    justify-self:center;
+  }
+  .tb-right-spacer{justify-self:end;}
+  .conn{
+    display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;
+    background:rgba(0,0,0,.22);padding:4px 11px;border-radius:999px;
+  }
+  .dot{width:9px;height:9px;border-radius:50%;background:#94a3b8;display:inline-block;flex-shrink:0;}
+  .dot.on{background:#22c55e;animation:blink 1.4s infinite;}
+  .dot.off{background:#ef4444;}
+  @keyframes blink{
+    0%,100%{opacity:1;box-shadow:0 0 0 3px rgba(34,197,94,.35);}
+    50%{opacity:.55;box-shadow:0 0 0 0 rgba(34,197,94,0);}
+  }
+  .tbBtn{
+    background:rgba(255,255,255,.12);
+    color:#fff;
+    border:1px solid rgba(255,255,255,.38);
+    border-radius:var(--radius);
+    padding:5px 12px;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .tbBtn:hover{background:rgba(255,255,255,.24);border-color:#fff;}
+
+  /* Layout */
+  .wrap{max-width:960px;margin:0 auto;padding:16px;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--border-subtle);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    margin-bottom:14px;
+    box-shadow:var(--shadow);
+  }
+  .header-card{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    border-left:4px solid var(--accent2);
+  }
+  h1{font-size:17px;margin:0 0 2px;color:var(--accent);font-weight:700;}
+  .sub{color:var(--muted);font-size:12.5px;margin:0;}
+  .stage-pill{
+    background:var(--accent-soft);
+    color:var(--accent2);
+    border:1px solid #bfdbfe;
+    font-weight:700;
+    font-size:12px;
+    padding:4px 12px;
+    border-radius:999px;
+  }
+  h2{
+    font-size:12.5px;
+    margin:0 0 12px;
+    color:var(--accent);
+    text-transform:uppercase;
+    letter-spacing:.6px;
+    font-weight:700;
+    border-bottom:1px solid var(--border-subtle);
+    padding-bottom:8px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+
+  /* Form controls */
+  .form-grid{display:flex;gap:14px;flex-wrap:wrap;}
+  label{
+    display:block;
+    font-size:11px;
+    margin-bottom:5px;
+    font-weight:700;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.4px;
+  }
+  input[type=text],input[type=number],input[type=date],select{
+    width:100%;
+    padding:8px 10px;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    font-size:13px;
+    background:var(--card);
+    color:var(--text);
+    transition:border-color .15s ease, box-shadow .15s ease;
+    font-variant-numeric:tabular-nums;
+  }
+  input:focus,select:focus{
+    outline:none;
+    border-color:var(--accent2);
+    box-shadow:0 0 0 3px rgba(37,99,235,.15);
+  }
+  input.uid{text-transform:uppercase;font-weight:600;letter-spacing:.3px;}
+  input.bad{border-color:var(--danger) !important;background:var(--danger-soft);}
+  input.bad:focus{box-shadow:0 0 0 3px rgba(220,38,38,.18);}
+
+  .dateWrap{display:flex;gap:5px;align-items:stretch;}
+  .cal{
+    position:relative;
+    flex:0 0 36px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    background:var(--bg);
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  .cal:hover{background:#e2e8f0;}
+  .cal input[type=date]{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;}
+
+  /* Dropdown */
+  .dd{
+    position:fixed;
+    display:none;
+    background:var(--card);
+    color:var(--text);
+    border:1px solid var(--accent2);
+    border-radius:var(--radius);
+    max-height:230px;
+    overflow-y:auto;
+    z-index:900;
+    box-shadow:var(--shadow-lg);
+  }
+  .dd div{padding:8px 11px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border-subtle);}
+  .dd div:last-child{border-bottom:none;}
+  .dd div.sel{background:var(--accent2);color:#fff;}
+
+  /* Tabs */
+  .tabs{display:flex;flex-wrap:wrap;gap:7px;}
+  .tab{
+    padding:8px 15px;
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--text);
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    border-radius:var(--radius);
+    transition:all .15s ease;
+  }
+  .tab:hover{border-color:var(--accent2);background:var(--accent-soft);color:var(--accent2);}
+  .tab.active{
+    background:var(--accent);
+    color:#fff;
+    border-color:var(--accent);
+    box-shadow:0 2px 6px rgba(22,58,107,.22);
+  }
+  #recTabs{margin-top:12px;padding-top:12px;border-top:1px solid var(--border-subtle);}
+  #recTabs .tab{padding:6px 14px;font-size:12px;}
+
+  /* Modal */
+  .modalOverlay{
+    display:none;position:fixed;inset:0;
+    background:rgba(15,23,42,.55);
+    backdrop-filter:blur(2px);
+    align-items:center;justify-content:center;
+    z-index:1000;padding:16px;
+  }
+  .modalOverlay.show{display:flex;}
+  .modalBox{
+    background:var(--card);
+    border-radius:10px;
+    padding:24px;
+    max-width:380px;
+    width:100%;
+    text-align:center;
+    box-shadow:var(--shadow-lg);
+    border:1px solid var(--border-subtle);
+  }
+  .modalTitle{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;}
+  .modalUids{
+    font-size:15px;font-weight:700;color:var(--accent);
+    background:var(--accent-soft);border:1px solid #bfdbfe;border-radius:var(--radius);
+    padding:12px;margin-bottom:18px;word-break:break-all;max-height:50vh;overflow-y:auto;
+  }
+  .modalBox .btn{width:100%;}
+  .modalUids{user-select:text;-webkit-user-select:text;text-align:left;}
+  .modalUids div{padding:3px 0;}
+
+  /* Number inputs */
+  input[type=number]{-moz-appearance:textfield;appearance:textfield;}
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+
+  .conCol{display:none;}
+  .hasCon .conCol{display:table-cell;}
+  td input.uid{width:135px;min-width:0;}
+  td input.qty,td input.oQty{width:84px;min-width:0;text-align:right;}
+  td input.oPrice{width:100px;min-width:0;text-align:right;}
+  input.oItem,#clientName,#clientPO{text-transform:uppercase;}
+  td input.rowCon{min-width:145px;}
+
+  /* Tables */
+  .table-scroll{
+    overflow-x:auto;
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+  }
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  #pendingCard th{position:sticky;top:0;z-index:2;}
+  th{
+    text-align:left;color:#fff;font-weight:700;font-size:11.5px;letter-spacing:.35px;
+    padding:9px 10px;background:var(--headbg);white-space:nowrap;
+    border-right:1px solid rgba(255,255,255,.12);
+  }
+  td{
+    padding:7px 9px;
+    border-bottom:1px solid var(--border-subtle);
+    border-right:1px solid var(--border-subtle);
+    vertical-align:middle;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:nth-child(even){background:rgba(148,163,184,.06);}
+  tbody tr:hover{background:rgba(37,99,235,.05);}
+  td input{min-width:100px;}
+  .info{font-size:12px;color:var(--muted);min-width:210px;}
+  .info.err{color:var(--danger);font-weight:600;}
+  .rmBtn{
+    background:none;border:none;color:var(--muted);font-size:19px;line-height:1;
+    cursor:pointer;padding:2px 7px;border-radius:4px;transition:all .15s ease;
+  }
+  .rmBtn:hover{background:var(--danger-soft);color:var(--danger);}
+
+  /* Buttons & status */
+  .actions-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .btn{
+    padding:9px 20px;
+    border-radius:var(--radius);
+    border:none;
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:.4px;
+    cursor:pointer;
+    background:var(--accent2);
+    color:#fff;
+    text-transform:uppercase;
+    transition:all .15s ease;
+    box-shadow:0 1px 2px rgba(15,23,42,.12);
+  }
+  .btn:hover:not(:disabled){background:var(--accent);transform:translateY(-1px);}
+  .btn:active:not(:disabled){transform:translateY(0);}
+  .btn.secondary{
+    background:var(--card);
+    color:var(--accent);
+    border:1px solid var(--border);
+    box-shadow:none;
+  }
+  .btn.secondary:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent2);color:var(--accent2);}
+  .btn:disabled{opacity:.55;cursor:not-allowed;}
+
+  #status{font-size:12.5px;margin-top:10px;color:var(--muted);min-height:18px;}
+  #status.ok{color:var(--ok);font-weight:600;background:var(--ok-soft);padding:7px 11px;border-radius:var(--radius);border:1px solid #bbf7d0;}
+  #status.err{color:var(--danger);font-weight:600;background:var(--danger-soft);padding:7px 11px;border-radius:var(--radius);border:1px solid #fecaca;}
+
+  /* Dark mode */
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b0f17;
+      --card:#131a24;
+      --border:#2a3546;
+      --border-subtle:#1e2736;
+      --text:#f1f5f9;
+      --muted:#94a3b8;
+      --accent:#3b82f6;
+      --accent2:#60a5fa;
+      --accent-soft:rgba(59,130,246,.14);
+      --danger:#f87171;
+      --danger-soft:rgba(248,113,113,.14);
+      --ok:#4ade80;
+      --ok-soft:rgba(74,222,128,.12);
+      --headbg:#0d1726;
+    }
+    .stage-pill{border-color:rgba(96,165,250,.3);}
+    .cal:hover{background:#1e293b;}
+    #status.ok{border-color:rgba(74,222,128,.25);}
+    #status.err{border-color:rgba(248,113,113,.25);}
+  }
+
+  /* Mobile optimization */
+  #filterCard .table-scroll{overflow-x:hidden;}
+  #filterCard table{table-layout:auto;}
+  #filterCard th{white-space:normal;text-align:center;vertical-align:middle;padding:7px 4px;font-size:11px;line-height:1.25;}
+  #filterCard td{padding:6px 5px;overflow-wrap:anywhere;font-size:12px;}
+  #filterCard td.num{text-align:center;white-space:nowrap;width:6ch;font-variant-numeric:tabular-nums;}
+  #filterCard td.nw{white-space:nowrap;}
+  #pendingCard .table-scroll{max-height:65vh !important;}
+
+  @media (max-width:720px){
+    .topbar{grid-template-columns:1fr;justify-items:center;text-align:center;padding:8px 12px;}
+    .tb-left,.tb-center{justify-self:center;justify-content:center;}
+    .tb-right-spacer{display:none;}
+  }
+  @media (max-width:600px){
+    .wrap{padding:8px;}
+    .card{padding:11px;margin-bottom:9px;}
+    .header-card{display:none;}
+    .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+    .tabs::-webkit-scrollbar{display:none;}
+    .tab{flex:0 0 auto;padding:7px 12px;}
+    #recordsPane > div > div{min-width:140px !important;}
+    td{padding:5px 6px;}
+    #filterCard{padding:10px 5px;}
+    #filterCard th{padding:5px 2px;font-size:9px;letter-spacing:0;}
+    #filterCard td{padding:4px 3px;font-size:10.5px;}
+  }
+  @media (max-width:340px){
+    #filterCard th{font-size:8px;padding:4px 1px;}
+    #filterCard td{font-size:9.5px;padding:3px 1px;}
+  }
+
+  .dlChk{display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;font-size:12.5px;font-weight:600;margin:0;text-transform:none;letter-spacing:0;color:var(--text);background:var(--card);}
+  .dlChk input{width:auto;margin:0;min-width:0;}
+  .dlChk:has(input:checked){border-color:var(--accent2);background:var(--accent-soft);color:var(--accent2);}
+  body.view-list .entryCard{display:none !important;}
+  body:not(.view-list) #filterCard{display:none;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="tb-left">
+    <div class="appname">ERP <span style="opacity:.5">|</span> Bag Manufacturing</div>
+    <span class="badge-mod">Process Entry</span>
+  </div>
+  <div class="tb-center">
+    <div class="conn"><span class="dot" id="connDot"></span><span id="connText">Checking...</span></div>
+    <button type="button" class="tbBtn" id="refreshBtn">&#8635; Refresh</button>
+  </div>
+  <div class="tb-right-spacer"></div>
+</div>
+
+<div class="wrap">
+  <div class="card header-card">
+    <div>
+      <h1>Process Entry</h1>
+      <p class="sub">Select a stage tab, enter details, or paste rows directly from Excel</p>
+    </div>
+    <div class="stage-pill" id="activeStageBadge">Stage: Create Order</div>
+  </div>
+
+  <div class="card">
+    <div class="tabs" id="stageTabs">
+      <button type="button" class="tab active" data-stage="Order">Create Order</button>
+      <button type="button" class="tab" data-stage="Cutting">Cutting</button>
+      <button type="button" class="tab" data-stage="Loading">Loading</button>
+      <button type="button" class="tab" data-stage="Offload">Offload</button>
+      <button type="button" class="tab" data-stage="Finishing">Finishing</button>
+      <button type="button" class="tab" data-stage="FG">FG</button>
+      <button type="button" class="tab" data-stage="Dispatch">Dispatch</button>
+    </div>
+    <div class="tabs" id="recTabs">
+      <button type="button" class="tab active" data-pane="entry">Entry</button>
+      <button type="button" class="tab" data-pane="pendingCard">Cutting Stock</button>
+      <button type="button" class="tab" data-pane="recordsPane">Records</button>
+      <button type="button" class="tab" data-pane="excelPane">Excel Download</button>
+    </div>
+  </div>
+
+  <div class="card entryCard">
+    <div class="form-grid">
+      <div style="flex:1;min-width:180px;" id="dateBox">
+        <label>Date *</label>
+        <div class="dateWrap">
+          <input type="text" class="dmy" id="entryDate" placeholder="dd/mm/yyyy" inputmode="numeric" autocomplete="off">
+          <span class="cal" title="Pick date">&#128197;<input type="date" tabindex="-1" data-for="entryDate"></span>
+        </div>
+      </div>
+      <div style="flex:0 0 200px;min-width:180px;display:none;" id="byBox">
+        <label id="byLabel">Loading By *</label>
+        <input type="text" id="byInput" placeholder="Select" autocomplete="off">
+      </div>
+      <div style="flex:1;min-width:180px;" id="deliveryBox">
+        <label>Committed Delivery Date</label>
+        <div class="dateWrap">
+          <input type="text" class="dmy" id="deliveryDate" placeholder="dd/mm/yyyy" inputmode="numeric" autocomplete="off">
+          <span class="cal" title="Pick delivery date">&#128197;<input type="date" tabindex="-1" data-for="deliveryDate"></span>
+        </div>
+      </div>
+      <div style="flex:1;min-width:180px;" id="clientBox">
+        <label>Client Name</label>
+        <input type="text" id="clientName" placeholder="Client name">
+      </div>
+      <div style="flex:1;min-width:180px;" id="poBox">
+        <label>Client PO</label>
+        <input type="text" id="clientPO" placeholder="Client PO">
+      </div>
+    </div>
+  </div>
+
+  <div class="card entryCard" id="orderCard">
+    <h2>Order Items</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Style Name</th><th>Qty</th><th>Price Per Pcs</th><th style="width:42px;"></th></tr>
+        </thead>
+        <tbody id="orderRows"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;">
+      <button type="button" class="btn secondary" id="addOrderRowBtn">+ Add Style</button>
+    </div>
+  </div>
+
+  <div class="card entryCard" id="processCard">
+    <h2>Items</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Order ID *</th><th>Order Details</th><th>Qty *</th><th class="conCol">Thekedar *</th><th style="width:42px;"></th></tr>
+        </thead>
+        <tbody id="itemRows"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;">
+      <button type="button" class="btn secondary" id="addRowBtn">+ Add Item</button>
+    </div>
+  </div>
+
+  <div class="card entryCard">
+    <div class="actions-bar">
+      <button type="button" class="btn" id="submitBtn">Submit Entry</button>
+    </div>
+    <div id="status"></div>
+  </div>
+
+  <div class="card" id="filterCard">
+    <div id="pendingCard">
+      <div id="pendFilter" style="display:none;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px;">
+        <div style="flex:1;min-width:150px;">
+          <label>Order ID</label>
+          <input type="text" id="pFUid" placeholder="All" autocomplete="off">
+        </div>
+        <div style="flex:1;min-width:150px;">
+          <label>Group Name</label>
+          <input type="text" id="pFGroup" placeholder="All" autocomplete="off">
+        </div>
+        <div>
+          <button type="button" class="btn" id="pFilterBtn">Filter</button>
+        </div>
+      </div>
+      <div id="pendingStatus" style="font-size:12px;margin-bottom:8px;color:var(--muted);"></div>
+      <div class="table-scroll">
+        <table>
+          <thead id="pendingHead"></thead>
+          <tbody id="pendingBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="recordsPane">
+      <div class="form-grid" style="align-items:flex-end;">
+        <div style="flex:1;min-width:150px;">
+          <label>From Date</label>
+          <div class="dateWrap">
+            <input type="text" class="dmy" id="fFrom" placeholder="dd/mm/yyyy" inputmode="numeric" autocomplete="off">
+            <span class="cal">&#128197;<input type="date" tabindex="-1" data-for="fFrom"></span>
+          </div>
+        </div>
+        <div style="flex:1;min-width:150px;">
+          <label>To Date</label>
+          <div class="dateWrap">
+            <input type="text" class="dmy" id="fTo" placeholder="dd/mm/yyyy" inputmode="numeric" autocomplete="off">
+            <span class="cal">&#128197;<input type="date" tabindex="-1" data-for="fTo"></span>
+          </div>
+        </div>
+        <div style="flex:1;min-width:150px;">
+          <label>Order ID</label>
+          <input type="text" class="uid" id="fUid" placeholder="All">
+        </div>
+        <div style="flex:1;min-width:150px;" id="fContractorBox">
+          <label>Thekedar</label>
+          <input type="text" id="fContractor" placeholder="All">
+        </div>
+        <div>
+          <button type="button" class="btn" id="filterBtn">Filter</button>
+        </div>
+      </div>
+      <div id="filterStatus" style="font-size:12px;margin-top:10px;color:var(--muted);"></div>
+      <div class="table-scroll" style="margin-top:10px;display:none;" id="filterWrap">
+        <table>
+          <thead id="filterHead"></thead>
+          <tbody id="filterBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="excelPane" style="display:none;">
+      <div class="form-grid" style="align-items:flex-end;">
+        <div style="flex:1;min-width:150px;">
+          <label>From Date</label>
+          <div class="dateWrap">
+            <input type="text" class="dmy" id="dFrom" placeholder="dd/mm/yyyy" inputmode="numeric" autocomplete="off">
+            <span class="cal">&#128197;<input type="date" tabindex="-1" data-for="dFrom"></span>
+          </div>
+        </div>
+        <div style="flex:1;min-width:150px;">
+          <label>To Date</label>
+          <div class="dateWrap">
+            <input type="text" class="dmy" id="dTo" placeholder="dd/mm/yyyy" inputmode="numeric" autocomplete="off">
+            <span class="cal">&#128197;<input type="date" tabindex="-1" data-for="dTo"></span>
+          </div>
+        </div>
+        <div style="flex:1;min-width:150px;">
+          <label>Order ID</label>
+          <input type="text" class="uid" id="dUid" placeholder="All" autocomplete="off">
+        </div>
+      </div>
+      <div style="margin-top:14px;">
+        <label>Select Process</label>
+        <div id="dlStages" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;"></div>
+        <div style="margin-top:8px;"><button type="button" class="btn secondary" id="dlAllBtn" style="padding:5px 12px;">Select All</button></div>
+      </div>
+      <div style="margin-top:14px;">
+        <button type="button" class="btn" id="dlBtn">Download Excel</button>
+      </div>
+      <div id="dlStatus" style="font-size:12px;margin-top:10px;color:var(--muted);"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modalOverlay" id="uidModal">
+  <div class="modalBox">
+    <div class="modalTitle">Generated Order IDs</div>
+    <div class="modalUids" id="uidList"></div>
+    <button type="button" class="btn secondary" id="uidCopyBtn" style="margin-bottom:8px;">Copy</button>
+    <button type="button" class="btn" id="uidOkBtn">OK</button>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzW4KB40Cqovwlu7YjCs0LEOpsTvH5hzDXGZS1jx1rMbcSSx9pVfcIsyVxANcFmIRBl/exec';
+
+// Fast short-term cache in sessionStorage (cleared on Refresh)
+const CACHE_TTL_MS = 60 * 1000;
+function cacheGet_(key){
+  try{
+    const raw = sessionStorage.getItem('erp_' + key);
+    if(!raw) return null;
+    const obj = JSON.parse(raw);
+    if(!obj || Date.now() - obj.ts > CACHE_TTL_MS) return null;
+    return obj.val;
+  }catch(e){ return null; }
+}
+function cacheSet_(key, val){
+  try{
+    sessionStorage.setItem('erp_' + key, JSON.stringify({ ts: Date.now(), val }));
+  }catch(e){}
+}
+function cacheClearAll_(){
+  try{
+    Object.keys(sessionStorage)
+      .filter(k => k.startsWith('erp_'))
+      .forEach(k => sessionStorage.removeItem(k));
+  }catch(e){}
+}
+
+document.addEventListener('wheel', (e)=>{
+  if(document.activeElement && document.activeElement.type === 'number') document.activeElement.blur();
+}, {passive:true});
+
+document.addEventListener('input', (e)=>{ if(e.target.classList) e.target.classList.remove('bad'); });
+
+const NEEDS_CONTRACTOR = ['Cutting','Loading','Offload','Finishing'];
+
+const itemRows = document.getElementById('itemRows');
+const stageEl = { value: 'Order' };
+const stageTabs = document.getElementById('stageTabs');
+const submitBtn = document.getElementById('submitBtn');
+const statusEl = document.getElementById('status');
+const activeStageBadge = document.getElementById('activeStageBadge');
+
+function showStatus(msg, cls){
+  statusEl.textContent = msg;
+  statusEl.className = cls || '';
+}
+
+let pending = new Map();
+let batchTimer = null;
+function getUidInfo(uid){
+  return new Promise((resolve, reject)=>{
+    if(!pending.has(uid)) pending.set(uid, []);
+    pending.get(uid).push({ resolve, reject });
+    clearTimeout(batchTimer);
+    batchTimer = setTimeout(sendBatch, 40);
+  });
+}
+async function sendBatch(){
+  const batch = pending;
+  pending = new Map();
+  const uids = [...batch.keys()];
+  for(let s = 0; s < uids.length; s += 100){
+    const part = uids.slice(s, s + 100);
+    try{
+      let data;
+      for(let i = 0; ; i++){
+        try{
+          const res = await fetch(SCRIPT_URL + '?uids=' + encodeURIComponent(part.join(',')));
+          data = await res.json();
+          break;
+        }catch(e){
+          if(i >= 2) throw e;
+          await new Promise(r => setTimeout(r, 500 * (i + 1)));
+        }
+      }
+      setConn(true);
+      if(!data.infos) throw new Error(data.error || 'Bad response');
+      part.forEach(u => batch.get(u).forEach(p => p.resolve(data.infos[u] || { found: false })));
+    }catch(e){
+      setConn(false);
+      part.forEach(u => batch.get(u).forEach(p => p.reject(e)));
+    }
+  }
+}
+
+function renderInfo(tr){
+  const infoEl = tr.querySelector('.info');
+  const info = tr._info;
+  infoEl.classList.remove('err');
+  if(info === undefined){ infoEl.textContent = ''; return; }
+  if(info && info.error){
+    infoEl.textContent = 'Error: ' + (info.error === true ? 'could not reach server - check link / access' : info.error);
+    infoEl.classList.add('err');
+    return;
+  }
+  if(info === null || !info.found){
+    infoEl.textContent = 'Order ID not found';
+    infoEl.classList.add('err');
+    return;
+  }
+  const t = info.totals || {};
+  const done = t[stageEl.value] || 0;
+  let txt = `${info.item} | Order: ${info.orderQty} | ${stageEl.value} done: ${done} | Remaining: ${info.orderQty - done}`;
+  const prevStage = { Loading:'Cutting', Finishing:'Offload', FG:'Finishing', Dispatch:'FG' }[stageEl.value];
+  if(prevStage) txt += ` | ${prevStage} available: ${(t[prevStage] || 0) - done}`;
+  infoEl.textContent = txt;
+}
+
+function addRow(){
+  const tr = document.createElement('tr');
+  tr._info = undefined;
+  tr.innerHTML = `
+    <td><input type="text" class="uid" placeholder="Order ID" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"></td>
+    <td class="info"></td>
+    <td><input type="number" class="qty" placeholder="0" min="1"></td>
+    <td class="conCol"><input type="text" class="rowCon" placeholder="${GROUP_LABEL[stageEl.value] || ''}"></td>
+    <td><button type="button" class="rmBtn" title="Remove row">&times;</button></td>
+  `;
+  tr.querySelector('.rmBtn').addEventListener('click', ()=>{
+    if(itemRows.children.length > 1) tr.remove();
+  });
+  tr.querySelector('.uid').addEventListener('input', (e)=>{
+    const el = e.target;
+    const clean = el.value.toUpperCase().replace(/[^A-Z0-9/]/g, '');
+    if(clean !== el.value){
+      const pos = el.selectionStart - (el.value.length - clean.length);
+      el.value = clean;
+      try{ el.setSelectionRange(pos, pos); }catch(err){}
+    }
+  });
+  tr.querySelector('.uid').addEventListener('change', async (e)=>{
+    const uid = e.target.value.trim();
+    if(!uid){ tr._info = undefined; renderInfo(tr); return; }
+    tr.querySelector('.info').textContent = 'Checking...';
+    try{ tr._info = await getUidInfo(uid); }catch(err){ tr._info = { found: false, error: true }; }
+    renderInfo(tr);
+  });
+  itemRows.appendChild(tr);
+}
+
+const orderRows = document.getElementById('orderRows');
+const orderCard = document.getElementById('orderCard');
+const processCard = document.getElementById('processCard');
+const clientBox = document.getElementById('clientBox');
+const uidModal = document.getElementById('uidModal');
+
+// Style Name: CAPITAL, aur har space ki jagah _  (GIOIA CREME -> GIOIA_CREME)
+function styleName_(v){ return String(v).trim().toUpperCase().replace(/\s+/g, '_'); }
+
+function addOrderRow(){
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" class="oItem" placeholder="Style Name" autocapitalize="characters" autocomplete="off" spellcheck="false"></td>
+    <td><input type="number" class="oQty" placeholder="0" min="1"></td>
+    <td><input type="number" class="oPrice" placeholder="0" min="0" step="any"></td>
+    <td><button type="button" class="rmBtn" title="Remove row">&times;</button></td>
+  `;
+  tr.querySelector('.oItem').addEventListener('change', (e)=>{ e.target.value = styleName_(e.target.value); });
+  tr.querySelector('.oItem').addEventListener('input', (e)=>{
+    const el = e.target;
+    const up = el.value.toUpperCase();
+    if(up !== el.value){
+      const pos = el.selectionStart;
+      el.value = up;
+      try{ el.setSelectionRange(pos, pos); }catch(x){}
+    }
+  });
+  tr.querySelector('.rmBtn').addEventListener('click', ()=>{
+    if(orderRows.children.length > 1) tr.remove();
+  });
+  orderRows.appendChild(tr);
+}
+['clientName', 'clientPO'].forEach(id => {
+  const el = document.getElementById(id);
+  el.setAttribute('autocapitalize', 'characters');
+  el.setAttribute('autocomplete', 'off');
+  el.addEventListener('input', ()=>{
+    const up = el.value.toUpperCase();
+    if(up !== el.value){
+      const pos = el.selectionStart;
+      el.value = up;
+      try{ el.setSelectionRange(pos, pos); }catch(x){}
+    }
+  });
+});
+document.getElementById('addOrderRowBtn').addEventListener('click', addOrderRow);
+let uidCopyText = '';
+document.getElementById('uidCopyBtn').addEventListener('click', async (e)=>{
+  const b = e.currentTarget;
+  try{ await navigator.clipboard.writeText(uidCopyText); }
+  catch(x){
+    const ta = document.createElement('textarea');
+    ta.value = uidCopyText; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(y){}
+    ta.remove();
+  }
+  b.textContent = 'Copied';
+});
+document.getElementById('uidOkBtn').addEventListener('click', ()=> uidModal.classList.remove('show'));
+addOrderRow();
+
+const BY_LABEL = { Loading:'Loading By', Offload:'Offload By' };
+const GROUP_LABEL = { Cutting:'Cutting Group Name', Loading:'Stitching Group Name', Offload:'Stitching Group Name', Finishing:'Finishing Group Name' };
+
+function setGroupLabel(){
+  const name = GROUP_LABEL[stageEl.value];
+  if(!name) return;
+  processCard.querySelector('th.conCol').textContent = name + ' *';
+  itemRows.querySelectorAll('.rowCon').forEach(el => el.placeholder = name);
+  document.querySelector('#fContractorBox label').textContent = name;
+}
+
+function refreshContractor(){
+  setGroupLabel();
+  const activeBtn = stageTabs.querySelector('.tab.active');
+  if(activeBtn) activeStageBadge.textContent = 'Stage: ' + activeBtn.textContent.trim();
+  const isOrder = stageEl.value === 'Order';
+  const byName = BY_LABEL[stageEl.value];
+  document.getElementById('byBox').style.display = byName ? '' : 'none';
+  if(byName){
+    document.getElementById('byLabel').textContent = byName + ' *';
+    document.getElementById('byInput').placeholder = byName;
+  }
+  processCard.classList.toggle('hasCon', NEEDS_CONTRACTOR.includes(stageEl.value));
+  clientBox.style.display = isOrder ? '' : 'none';
+  document.getElementById('deliveryBox').style.display = isOrder ? '' : 'none';
+  document.getElementById('poBox').style.display = isOrder ? '' : 'none';
+  const dateBox = document.getElementById('dateBox');
+  dateBox.style.display = isOrder ? 'none' : '';
+  dateBox.style.flex = '0 0 165px';
+  dateBox.style.minWidth = '165px';
+  orderCard.style.display = isOrder ? '' : 'none';
+  processCard.style.display = isOrder ? 'none' : '';
+  if(typeof resetFilter === 'function'){ resetFilter(); loadPending(); }
+}
+
+const tabData = {};
+const TAB_FIELDS = ['entryDate','byInput','fFrom','fTo','fUid','fContractor'];
+function saveTab(){
+  tabData[stageEl.value] = {
+    values: TAB_FIELDS.map(id => document.getElementById(id).value),
+    rows: [...itemRows.children]
+  };
+}
+function loadTab(){
+  const d = tabData[stageEl.value];
+  TAB_FIELDS.forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.value = d ? d.values[i] : '';
+    el.classList.remove('bad');
+  });
+  itemRows.replaceChildren(...(d ? d.rows : []));
+  if(!d) addRow();
+}
+
+stageTabs.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.tab');
+  if(!btn || btn.dataset.stage === stageEl.value || submitBtn.disabled) return;
+  saveTab();
+  stageEl.value = btn.dataset.stage;
+  loadTab();
+  stageTabs.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === btn));
+  refreshContractor();
+  itemRows.querySelectorAll('tr').forEach(renderInfo);
+  showStatus('', '');
+});
+
+const recTabs = document.getElementById('recTabs');
+const pendingTab = recTabs.querySelector('[data-pane="pendingCard"]');
+let recPane = 'entry';
+const PENDING = {
+  Cutting:   ['Cutting Stock', 'CUTTING', 'LOADING', 'CUTTING STOCK'],
+  Loading:   ['Loading', 'CUTTING', 'LOADING'],
+  Offload:   ['Offload', 'LOADING', 'OFFLOAD'],
+  Finishing: ['Finishing', 'OFFLOAD', 'FINISHING'],
+  FG:        ['FG', 'FINISHING', 'FG'],
+  Dispatch:  ['Dispatch', 'FG', 'DISPATCH']
+};
+function hasPending_(){ return !!PENDING[stageEl.value]; }
+function showPane_(){
+  const has = hasPending_();
+  const view = (!has && recPane === 'pendingCard') ? 'recordsPane' : recPane;
+  pendingTab.style.display = has ? '' : 'none';
+  document.body.classList.toggle('view-list', view !== 'entry');
+  ['pendingCard','recordsPane','excelPane'].forEach(id => document.getElementById(id).style.display = id === view ? '' : 'none');
+  recTabs.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.pane === view));
+}
+recTabs.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.tab');
+  if(!btn) return;
+  recPane = btn.dataset.pane;
+  showPane_();
+});
+
+let orderData = { clients: [], styles: {}, all: [], ids: [] };
+function stylesFor_(){
+  const k = document.getElementById('clientName').value.trim().toUpperCase();
+  return orderData.styles[k] || orderData.all;
+}
+function applyOrderData_(d){
+  if(!d || !d.clients) return;
+  orderData.clients = d.clients;
+  orderData.styles = d.styles || {};
+  orderData.ids = d.ids || [];
+  orderData.all = [...new Set(Object.values(orderData.styles).flat())].sort((a, b) => a.localeCompare(b));
+}
+async function loadOrderData_(){
+  const c = cacheGet_('orderlist');
+  if(c) applyOrderData_(c);
+  try{
+    const d = await (await fetch(SCRIPT_URL + '?action=orderlist')).json();
+    cacheSet_('orderlist', d);
+    applyOrderData_(d);
+  }catch(e){}
+}
+loadOrderData_();
+
+let pendRows = [];
+let cutIds = [];
+const sortIds_ = list => [...new Set(list.map(r => String(r.uid)))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+function entryIds_(){
+  return stageEl.value === 'Cutting' ? cutIds : sortIds_(pendRows);
+}
+function refreshDD_(){
+  const el = document.activeElement;
+  if(isGroupInput_(el)) openDD(el, false);
+}
+function applyCutIdsData_(data){
+  if(!data || data.stage !== 'CuttingEntry' || !data.rows) return;
+  cutIds = sortIds_(data.rows);
+  refreshDD_();
+}
+async function loadCutIds_(){
+  const cached = cacheGet_('pending_CuttingEntry');
+  if(cached) applyCutIdsData_(cached);
+  try{
+    const data = await (await fetch(SCRIPT_URL + '?action=pending&stage=CuttingEntry')).json();
+    cacheSet_('pending_CuttingEntry', data);
+    applyCutIdsData_(data);
+  }catch(e){}
+}
+
+let pendLoaded = false;
+let pendOptions = { uid: [], group: [] };
+const pFUid = document.getElementById('pFUid');
+const pFGroup = document.getElementById('pFGroup');
+const pApplied = { uid: '', group: '' };
+
+function cellClass_(k){
+  if(['qty','orderQty','prev','done','pending'].includes(k)) return 'num';
+  return (k === 'uid' || k === 'date') ? 'nw' : '';
+}
+
+function renderPending(){
+  const stage = stageEl.value;
+  if(!PENDING[stage]) return;
+  const [name, prev, next, lastCol] = PENDING[stage];
+  const isOff = stage === 'Offload';
+  const fu = pApplied.uid;
+  const fg = pApplied.group;
+  const rows = isOff
+    ? pendRows.filter(r => (!fu || String(r.uid).toUpperCase().includes(fu)) && (!fg || String(r.group || '').toUpperCase().includes(fg)))
+    : pendRows;
+  const keys = isOff ? ['uid','client','item','prev','done','pending','group'] : ['uid','client','item','orderQty','prev','done','pending'];
+  document.getElementById('pendingBody').innerHTML = rows.map(r => '<tr>' +
+    keys.map(k => `<td class="${cellClass_(k)}">${esc(r[k])}</td>`).join('') + '</tr>').join('');
+  const total = rows.reduce((t, r) => t + (Number(r.pending) || 0), 0);
+  const title = lastCol ? name : name + ' Pending';
+  pendingTab.textContent = title;
+  document.getElementById('pendingStatus').textContent =
+    `${rows.length} ${isOff ? 'row(s)' : 'order(s)'} | Total ${lastCol ? 'Stock' : 'Pending'} Qty: ${total}`;
+}
+function applyPendFilter_(){
+  pApplied.uid = pFUid.value.trim().toUpperCase();
+  pApplied.group = pFGroup.value.trim().toUpperCase();
+  renderPending();
+}
+[pFUid, pFGroup].forEach(el => el.addEventListener('input', ()=>{
+  if(el === pFUid) el.value = el.value.toUpperCase();
+  if(!pFUid.value.trim() && !pFGroup.value.trim()) applyPendFilter_();
+}));
+document.getElementById('pFilterBtn').addEventListener('click', applyPendFilter_);
+
+function applyPendingData_(stage, data){
+  if(stage !== stageEl.value) return;
+  if(!data.rows || data.error || data.stage !== stage) throw new Error(data.error || 'Deploy latest script version');
+  pendRows = data.rows;
+  pendLoaded = true;
+  pendOptions.uid = [...new Set(pendRows.map(r => String(r.uid)))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  pendOptions.group = [...new Set(pendRows.map(r => String(r.group || '')).filter(String))].sort((a, b) => a.localeCompare(b));
+  renderPending();
+  refreshDD_();
+}
+
+async function loadPending(){
+  showPane_();
+  if(!hasPending_()) return;
+  const stage = stageEl.value;
+  const [name, prev, next, lastCol] = PENDING[stage];
+  const isOff = stage === 'Offload';
+  const title = lastCol ? name : name + ' Pending';
+  pendRows = [];
+  if(stage === 'Cutting') loadCutIds_();
+  pendingTab.textContent = title;
+  document.getElementById('pendFilter').style.display = isOff ? 'flex' : 'none';
+  document.getElementById('pendingCard').classList.toggle('fit', isOff);
+  pendLoaded = false;
+  document.getElementById('pendingBody').innerHTML = '';
+  const heads = isOff
+    ? ['ORDER ID','CLIENT NAME','MODEL NAME','TOTAL ' + prev,'TOTAL ' + next, next + ' PENDING','GROUP NAME']
+    : ['ORDER ID','CLIENT NAME','MODEL NAME','ORDER QTY','TOTAL ' + prev,'TOTAL ' + next, lastCol || (next + ' PENDING')];
+  document.getElementById('pendingHead').innerHTML = '<tr>' + heads.map(c => `<th>${c}</th>`).join('') + '</tr>';
+  const status = document.getElementById('pendingStatus');
+
+  const cached = cacheGet_('pending_' + stage);
+  if(cached){
+    try{ applyPendingData_(stage, cached); }catch(e){}
+  }else{
+    status.textContent = 'Loading...';
+  }
+
+  try{
+    const data = await (await fetch(SCRIPT_URL + '?action=pending&stage=' + stage)).json();
+    cacheSet_('pending_' + stage, data);
+    applyPendingData_(stage, data);
+  }catch(e){
+    if(stage !== stageEl.value || pendLoaded) return;
+    status.textContent = 'Could not load - ' + e.message;
+  }
+}
+
+const fFrom = document.getElementById('fFrom');
+const fTo = document.getElementById('fTo');
+const fContractor = document.getElementById('fContractor');
+const fContractorBox = document.getElementById('fContractorBox');
+const filterBtn = document.getElementById('filterBtn');
+const filterStatus = document.getElementById('filterStatus');
+const filterWrap = document.getElementById('filterWrap');
+const filterHead = document.getElementById('filterHead');
+const filterBody = document.getElementById('filterBody');
+
+function esc(v){
+  return String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+function resetFilter(){
+  fContractorBox.style.display = NEEDS_CONTRACTOR.includes(stageEl.value) ? '' : 'none';
+  filterWrap.style.display = 'none';
+  filterBody.innerHTML = '';
+  filterStatus.textContent = '';
+}
+
+filterBtn.addEventListener('click', async ()=>{
+  const stage = stageEl.value;
+  const isOrder = stage === 'Order';
+  const hasContractor = NEEDS_CONTRACTOR.includes(stage);
+  if([fFrom, fTo].some(el => el.value.trim() && !parseDate_(el.value))){
+    filterWrap.style.display = 'none';
+    filterStatus.textContent = 'Invalid date format (use dd/mm/yyyy)'; return;
+  }
+  filterBtn.disabled = true;
+  filterStatus.textContent = 'Loading...';
+  try{
+    const q = new URLSearchParams({
+      action: 'list', stage,
+      from: parseDate_(fFrom.value), to: parseDate_(fTo.value),
+      uid: document.getElementById('fUid').value.trim().toUpperCase(),
+      contractor: hasContractor ? fContractor.value.trim() : ''
+    });
+    const res = await fetch(SCRIPT_URL + '?' + q.toString());
+    const data = await res.json();
+    if(stage !== stageEl.value) return;
+    if(data && data.error) throw new Error(data.error);
+    const rows = (data && data.rows) || [];
+
+    const tag = stage.toUpperCase();
+    const full = [[tag + ' DATE','date'],['ORDER ID','uid'],['CLIENT NAME','client'],['MODEL NAME','item'],[tag + ' QTY','qty']];
+    const cols = (stage === 'Cutting' || stage === 'Finishing')
+      ? [...full, ['GROUP NAME','contractor']]
+      : (stage === 'FG' || stage === 'Dispatch')
+      ? full
+      : isOrder
+      ? [['Date','date'],['Order ID','uid'],['Client','client'],['Style Name','item'],['Qty','qty']]
+      : hasContractor
+        ? [['Date','date'],['Order ID','uid'],[GROUP_LABEL[stage],'contractor'],['Qty','qty']]
+        : [['Date','date'],['Order ID','uid'],['Qty','qty']];
+
+    filterHead.innerHTML = '<tr>' + cols.map(c => `<th>${c[0]}</th>`).join('') + '</tr>';
+    filterBody.innerHTML = rows.map(r => '<tr>' + cols.map(c => `<td class="${cellClass_(c[1])}">${esc(c[1] === 'date' ? dmy_(r.date) : r[c[1]])}</td>`).join('') + '</tr>').join('');
+    filterWrap.style.display = rows.length ? '' : 'none';
+
+    const total = rows.reduce((t, r) => t + (Number(r.qty) || 0), 0);
+    filterStatus.textContent = rows.length ? `${rows.length} record(s) | Total Qty: ${total}` : 'No records found';
+  }catch(e){
+    filterStatus.textContent = 'Could not load - ' + (e.message || 'check connection');
+  }finally{
+    filterBtn.disabled = false;
+  }
+});
+
+const DL_STAGES = ['Order','Cutting','Loading','Offload','Finishing','FG','Dispatch'];
+const dlStagesBox = document.getElementById('dlStages');
+dlStagesBox.innerHTML = DL_STAGES.map(st => `<label class="dlChk"><input type="checkbox" value="${st}"> ${st === 'Order' ? 'Create Order' : st}</label>`).join('');
+document.getElementById('dlAllBtn').addEventListener('click', ()=>{
+  const boxes = [...dlStagesBox.querySelectorAll('input')];
+  const all = boxes.every(b => b.checked);
+  boxes.forEach(b => b.checked = !all);
+});
+const dFrom = document.getElementById('dFrom'), dTo = document.getElementById('dTo'), dUid = document.getElementById('dUid');
+dUid.addEventListener('input', ()=>{ dUid.value = dUid.value.toUpperCase(); });
+function loadXlsx_(){
+  if(window.XLSX) return Promise.resolve();
+  return new Promise((ok, no)=>{
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    sc.onload = ok; sc.onerror = ()=> no(new Error('Excel library load nahi hui - internet check karo'));
+    document.head.appendChild(sc);
+  });
+}
+async function dlRows_(stage){
+  const q = new URLSearchParams({
+    action: 'list', stage,
+    from: parseDate_(dFrom.value), to: parseDate_(dTo.value),
+    uid: dUid.value.trim().toUpperCase(), contractor: ''
+  });
+  const data = await (await fetch(SCRIPT_URL + '?' + q.toString())).json();
+  if(data && data.error) throw new Error(stage + ': ' + data.error);
+  return (data && data.rows) || [];
+}
+document.getElementById('dlBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('dlBtn');
+  const st = document.getElementById('dlStatus');
+  if([dFrom, dTo].some(el => el.value.trim() && !parseDate_(el.value))){
+    st.textContent = 'Invalid date format (use dd/mm/yyyy)'; return;
+  }
+  const stages = DL_STAGES.filter(x => dlStagesBox.querySelector(`input[value="${x}"]`).checked);
+  if(!stages.length){ st.textContent = 'Kam se kam ek process select karo'; return; }
+  btn.disabled = true;
+  st.textContent = 'Excel ban rahi hai...';
+  try{
+    const [lists] = await Promise.all([Promise.all(stages.map(dlRows_)), loadXlsx_()]);
+    const wb = XLSX.utils.book_new();
+    stages.forEach((name, i) => {
+      const tag = name === 'Order' ? 'ORDER' : name.toUpperCase();
+      const head = [tag + ' DATE', 'ORDER ID', 'CLIENT NAME', 'MODEL NAME', tag + ' QTY', 'GROUP NAME'];
+      const body = lists[i].map(r => [dmy_(r.date), r.uid, r.client, r.item, Number(r.qty) || 0, r.contractor || '']);
+      const ws = XLSX.utils.aoa_to_sheet([head, ...body]);
+      ws['!cols'] = [{wch:13},{wch:14},{wch:24},{wch:26},{wch:12},{wch:22}];
+      XLSX.utils.book_append_sheet(wb, ws, name);
+    });
+    const part = (dFrom.value.trim() || 'start').replace(/\//g, '-') + '_to_' + (dTo.value.trim() || 'end').replace(/\//g, '-');
+    XLSX.writeFile(wb, `Records_${stages.length === 1 ? stages[0] : 'Selected'}_${part}.xlsx`);
+    st.textContent = `Excel download ho gayi | ${stages.length} sheet | ${lists.reduce((t, l) => t + l.length, 0)} record(s)`;
+  }catch(e){
+    st.textContent = 'Could not download - ' + (e.message || 'check connection');
+  }finally{
+    btn.disabled = false;
+  }
+});
+
+document.getElementById('addRowBtn').addEventListener('click', addRow);
+refreshContractor();
+addRow();
+
+submitBtn.addEventListener('click', async ()=>{
+  const date = parseDate_(document.getElementById('entryDate').value);
+  const stage = stageEl.value;
+
+  if(stage !== 'Order' && !date){
+    const d = document.getElementById('entryDate');
+    d.classList.add('bad'); d.focus();
+    showStatus('Date is required (dd/mm/yyyy)', 'err'); return;
+  }
+
+  let by = '';
+  if(BY_LABEL[stage]){
+    const byEl = document.getElementById('byInput');
+    by = byEl.value.trim();
+    if(!by){
+      byEl.classList.add('bad'); byEl.focus();
+      showStatus(BY_LABEL[stage] + ' is required', 'err'); return;
+    }
+    const byList = groups.LoadOffload || [];
+    if(byList.length){
+      const m = byList.find(n => n.toUpperCase() === by.toUpperCase());
+      if(!m){
+        byEl.classList.add('bad'); byEl.focus();
+        showStatus(`${BY_LABEL[stage]} "${by}" is not in the list`, 'err'); return;
+      }
+      by = m;
+    }
+  }
+
+  if(stage === 'Order'){
+    const clientName = document.getElementById('clientName').value.trim().toUpperCase();
+    if(!clientName){ showStatus('Client Name is required', 'err'); return; }
+    const deliveryText = document.getElementById('deliveryDate').value.trim();
+    if(deliveryText && !parseDate_(deliveryText)){ showStatus('Invalid Delivery Date (dd/mm/yyyy)', 'err'); return; }
+    const orderItems = [];
+    for(const tr of orderRows.querySelectorAll('tr')){
+      const item = styleName_(tr.querySelector('.oItem').value);
+      const qty = Number(tr.querySelector('.oQty').value);
+      if(!item || !(qty > 0)){ showStatus('Fill Style Name and Qty for every row', 'err'); return; }
+      const priceEl = tr.querySelector('.oPrice');
+      const priceRaw = priceEl.value.trim();
+      const price = priceRaw === '' ? '' : Number(priceRaw);
+      if(priceRaw !== '' && !(price >= 0)){
+        priceEl.classList.add('bad'); priceEl.focus();
+        showStatus('Invalid Price Per Pcs', 'err'); return;
+      }
+      orderItems.push({ item, qty, price });
+    }
+    submitBtn.disabled = true;
+    showStatus('Saving...', '');
+    try{
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'createOrder',
+          committedDeliveryDate: parseDate_(deliveryText),
+          clientName,
+          clientPO: document.getElementById('clientPO').value.trim().toUpperCase(),
+          items: orderItems
+        })
+      });
+      const result = await res.json();
+      if(result && result.ok === false){ showStatus(result.error || 'Could not save', 'err'); return; }
+      cacheClearAll_();
+      loadOrderData_();
+      showStatus(`${orderItems.length} item(s) saved - Order`, 'ok');
+      if(result && result.uids && result.uids.length){
+        const lines = result.uids.map((u, i) => `${u} | ${clientName} | ${orderItems[i] ? orderItems[i].item : ''} | ${orderItems[i] ? orderItems[i].qty : ''}`);
+        uidCopyText = lines.join('\n');
+        document.getElementById('uidList').innerHTML = lines.map(l => `<div>${esc(l)}</div>`).join('');
+        document.getElementById('uidCopyBtn').textContent = 'Copy';
+        uidModal.classList.add('show');
+      }
+      document.getElementById('clientName').value = '';
+      document.getElementById('deliveryDate').value = '';
+      document.getElementById('clientPO').value = '';
+      orderRows.innerHTML = '';
+      addOrderRow();
+    }catch(e){
+      showStatus('Could not save - check connection', 'err');
+    }finally{
+      submitBtn.disabled = false;
+    }
+    return;
+  }
+
+  const hasCon = NEEDS_CONTRACTOR.includes(stage);
+  const items = [];
+  const rows = [...itemRows.querySelectorAll('tr')];
+  for(const tr of rows){
+    const uidEl = tr.querySelector('.uid');
+    const qtyEl = tr.querySelector('.qty');
+    const uid = uidEl.value.trim().toUpperCase().replace(/[^A-Z0-9/]/g, '');
+    const qty = Number(qtyEl.value);
+    if(!uid){
+      uidEl.classList.add('bad'); uidEl.focus();
+      showStatus('Order ID is required for every row', 'err'); return;
+    }
+    if(!(qty > 0)){
+      qtyEl.classList.add('bad'); qtyEl.focus();
+      showStatus('Qty is required for every row', 'err'); return;
+    }
+    let contractor = '';
+    if(hasCon){
+      const conEl = tr.querySelector('.rowCon');
+      contractor = conEl.value.trim();
+      if(!contractor){
+        conEl.classList.add('bad'); conEl.focus();
+        showStatus(GROUP_LABEL[stage] + ' is required for every row', 'err'); return;
+      }
+    }
+    if(hasCon && groupList_(tr.querySelector('.rowCon')).length){
+      const match = groupList_(tr.querySelector('.rowCon')).find(n => n.toUpperCase() === contractor.toUpperCase());
+      if(!match){
+        const conEl = tr.querySelector('.rowCon');
+        conEl.classList.add('bad'); conEl.focus();
+        showStatus(`${GROUP_LABEL[stage]} "${contractor}" is not in the list`, 'err'); return;
+      }
+      contractor = match;
+    }
+    if(stage === 'Offload' && pendLoaded){
+      const prow = pendRows.find(r => String(r.uid).toUpperCase() === uid && String(r.group || '').trim().toUpperCase() === contractor.toUpperCase());
+      if(!prow){
+        const conEl = tr.querySelector('.rowCon');
+        conEl.classList.add('bad'); conEl.focus();
+        showStatus(`Order ID ${uid}: ${contractor} has no pending offload`, 'err'); return;
+      }
+    }
+    items.push({ uid, qty, contractor, tr });
+  }
+
+  if(stage === 'Offload' && pendLoaded){
+    const gsum = {};
+    const keyOf = i => i.uid + '|' + i.contractor.toUpperCase();
+    items.forEach(i => { gsum[keyOf(i)] = (gsum[keyOf(i)] || 0) + i.qty; });
+    for(const i of items){
+      const prow = pendRows.find(r => String(r.uid).toUpperCase() === i.uid && String(r.group || '').trim().toUpperCase() === i.contractor.toUpperCase());
+      if(prow && gsum[keyOf(i)] > prow.pending){
+        const qEl = i.tr.querySelector('.qty');
+        qEl.classList.add('bad'); qEl.focus();
+        showStatus(`Order ID ${i.uid}, ${i.contractor}: Qty ${gsum[keyOf(i)]} exceeds pending ${prow.pending}`, 'err'); return;
+      }
+    }
+  }
+
+  submitBtn.disabled = true;
+  showStatus('Saving...', '');
+  rows.forEach(tr => tr.querySelector('.qty').classList.remove('bad'));
+
+  try{
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        date, stage, by,
+        items: items.map(i => ({ uid: i.uid, qty: i.qty, contractor: i.contractor }))
+      })
+    });
+    const result = await res.json();
+    if(!result || result.ok !== true){
+      items.forEach(i => { if(result && i.uid === result.uid) i.tr.querySelector('.qty').classList.add('bad'); });
+      showStatus((result && result.error) || 'Could not save - entry not confirmed', 'err'); return;
+    }
+    cacheClearAll_();
+    showStatus(`Submit Done - ${items.length} item(s) saved - ${stage}`, 'ok');
+    loadPending();
+    itemRows.innerHTML = '';
+    addRow();
+  }catch(e){
+    showStatus('Could not save - check connection', 'err');
+  }finally{
+    submitBtn.disabled = false;
+  }
+});
+
+function dmy_(v){
+  if(v == null) return '';
+  const s = String(v);
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : s;
+}
+document.querySelectorAll('input.dmy').forEach(el => el.addEventListener('change', ()=>{
+  const iso = parseDate_(el.value.trim().replace(/^(\d{2})(\d{2})(\d{4})$/, '$1/$2/$3'));
+  if(iso) el.value = dmy_(iso);
+  el.classList.toggle('bad', !iso && el.value.trim() !== '');
+}));
+document.querySelectorAll('.cal input').forEach(p => {
+  const box = document.getElementById(p.dataset.for);
+  p.addEventListener('click', ()=>{ p.value = parseDate_(box.value); try{ p.showPicker(); }catch(e){} });
+  p.addEventListener('change', ()=>{ box.value = dmy_(p.value); box.classList.remove('bad'); });
+});
+
+const GROUP_KEY = { Cutting:'Cutting', Loading:'Stitching', Offload:'Stitching', Finishing:'Finishing' };
+let groups = {};
+const dd = document.createElement('div');
+dd.className = 'dd';
+document.body.appendChild(dd);
+let ddInput = null, ddIndex = 0, ddTouched = false;
+
+function offloadGroupsFor_(tr){
+  const uidEl = tr && tr.querySelector('.uid');
+  const uid = uidEl ? uidEl.value.trim().toUpperCase() : '';
+  const names = pendRows.filter(r => String(r.uid).toUpperCase() === uid).map(r => String(r.group || '').trim()).filter(String);
+  return [...new Set(names)].sort((a, b) => a.localeCompare(b));
+}
+function groupList_(el){
+  if(el && el.classList && el.classList.contains('rowCon') && stageEl.value === 'Offload') return offloadGroupsFor_(el.closest('tr'));
+  if(el && el.matches && el.matches('#itemRows .uid')) return entryIds_();
+  if(el && el.id === 'clientName') return orderData.clients;
+  if(el && el.id === 'dUid') return orderData.ids;
+  if(el && el.matches && el.matches('#orderRows .oItem')) return stylesFor_();
+  if(el && el.id === 'pFUid') return pendOptions.uid;
+  if(el && el.id === 'pFGroup') return pendOptions.group;
+  if(el && el.id === 'byInput') return (groups.LoadOffload || []).slice().sort((a, b) => a.localeCompare(b));
+  return (groups[GROUP_KEY[stageEl.value]] || []).slice().sort((a, b) => a.localeCompare(b));
+}
+function isGroupInput_(el){ return !!el && !!el.matches && el.matches('#itemRows .uid, .rowCon, #fContractor, #byInput, #pFUid, #pFGroup, #clientName, #orderRows .oItem, #dUid'); }
+function closeDD(){ dd.style.display = 'none'; ddInput = null; }
+function placeDD(){
+  if(!ddInput) return;
+  const r = ddInput.getBoundingClientRect();
+  dd.style.left = r.left + 'px';
+  dd.style.width = Math.max(r.width, 200) + 'px';
+  const up = window.innerHeight - r.bottom < 230 && r.top > 230;
+  dd.style.top = up ? '' : r.bottom + 'px';
+  dd.style.bottom = up ? (window.innerHeight - r.top) + 'px' : '';
+}
+function openDD(el, search){
+  // Sabhi dropdown: list tabhi dikhe jab type karo (focus/click par nahi)
+  if(!search){
+    if(ddInput === el && ddTouched) search = true;
+    else { closeDD(); return; }
+  }
+  const q = search ? el.value.trim().toUpperCase() : '';
+  const list = groupList_(el).filter(n => n.toUpperCase().includes(q));
+  if(!list.length){ closeDD(); return; }
+  ddInput = el; ddIndex = 0; ddTouched = !!search;
+  dd.innerHTML = list.map((n, i) => `<div class="${i ? '' : 'sel'}">${esc(n)}</div>`).join('');
+  dd.style.display = 'block';
+  dd.scrollTop = 0;
+  placeDD();
+}
+function pick_(name){
+  if(!ddInput) return;
+  const el = ddInput;
+  el.value = name;
+  el.classList.remove('bad');
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  if(el.matches('#itemRows .uid, #orderRows .oItem')) el.dispatchEvent(new Event('change', { bubbles: true }));
+  closeDD();
+}
+document.addEventListener('focusin', (e)=>{ if(isGroupInput_(e.target)) openDD(e.target, false); });
+document.addEventListener('click', (e)=>{ if(isGroupInput_(e.target) && !ddInput) openDD(e.target, false); });
+document.addEventListener('input', (e)=>{ if(e.isTrusted && isGroupInput_(e.target)) openDD(e.target, true); });
+document.addEventListener('focusout', (e)=>{
+  if(isGroupInput_(e.target)) setTimeout(()=>{ if(!dd.matches(':hover')) closeDD(); }, 120);
+});
+dd.addEventListener('mouseover', (e)=>{
+  if(e.target === dd) return;
+  const items = [...dd.children];
+  items.forEach(x => x.classList.remove('sel'));
+  e.target.classList.add('sel');
+  ddIndex = items.indexOf(e.target);
+});
+dd.addEventListener('mousedown', (e)=>{
+  e.preventDefault();
+  if(e.target !== dd) pick_(e.target.textContent);
+});
+document.addEventListener('keydown', (e)=>{
+  if(!ddInput) return;
+  const items = dd.children;
+  if(!items.length) return;
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    e.preventDefault();
+    ddTouched = true;
+    items[ddIndex]?.classList.remove('sel');
+    ddIndex = (ddIndex + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items[ddIndex]?.classList.add('sel');
+    items[ddIndex]?.scrollIntoView({ block: 'nearest' });
+  }else if(e.key === 'Enter'){
+    e.preventDefault(); pick_(items[ddIndex]?.textContent || '');
+  }else if(e.key === 'Tab'){
+    if(ddTouched && ddInput.value.trim() && !ddInput.matches('#clientName, #orderRows .oItem, #dUid')) pick_(items[ddIndex]?.textContent || '');
+  }else if(e.key === 'Escape'){
+    closeDD();
+  }
+});
+window.addEventListener('scroll', placeDD, true);
+window.addEventListener('resize', placeDD);
+
+(async ()=>{
+  const cachedMasters = cacheGet_('masters');
+  if(cachedMasters && cachedMasters.groups){
+    groups = cachedMasters.groups;
+    if(isGroupInput_(document.activeElement)) openDD(document.activeElement, false);
+  }
+  try{
+    const data = await (await fetch(SCRIPT_URL + '?action=masters')).json();
+    cacheSet_('masters', data);
+    groups = (data && data.groups) || {};
+    if(isGroupInput_(document.activeElement)) openDD(document.activeElement, false);
+  }catch(e){}
+})();
+
+function parseDate_(t){
+  t = String(t).trim();
+  let y, mo, d;
+  let m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(t);
+  if(m){ y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else{
+    m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/.exec(t);
+    if(!m) return '';
+    d = +m[1]; mo = +m[2]; y = +m[3];
+    if(y < 100) y += 2000;
+  }
+  const dt = new Date(y, mo - 1, d);
+  if(dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
+  return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
+function setVal_(el, raw){
+  let v = String(raw).replace(/\u00a0/g, ' ').trim();
+  if(el.type === 'number') v = v.replace(/[^0-9.]/g, '');
+  el.value = v;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  if(el.classList.contains('uid')) el.dispatchEvent(new Event('change', { bubbles: true }));
+}
+function rowInputs_(tr){ return [...tr.querySelectorAll('input')].filter(i => i.offsetParent !== null); }
+
+document.addEventListener('paste', (e)=>{
+  const el = e.target;
+  if(!el || el.tagName !== 'INPUT') return;
+  const text = (e.clipboardData || window.clipboardData).getData('text');
+  if(!text) return;
+  closeDD();
+
+  if(el.classList.contains('dmy')){
+    e.preventDefault();
+    const d = parseDate_(text.split(/[\r\n\t]/)[0]);
+    if(d){ el.value = dmy_(d); el.dispatchEvent(new Event('input', { bubbles: true })); }
+    return;
+  }
+
+  const tbody = el.closest('tbody');
+  if(tbody === itemRows || tbody === orderRows){
+    e.preventDefault();
+    const addFn = tbody === itemRows ? addRow : addOrderRow;
+    const lines = text.replace(/\r/g, '').split('\n');
+    if(lines.length > 1 && lines[lines.length - 1] === '') lines.pop();
+    const startTr = el.closest('tr');
+    const startCol = rowInputs_(startTr).indexOf(el);
+    let tr = startTr;
+    lines.forEach((line, r) => {
+      if(r > 0){
+        if(!tr.nextElementSibling) addFn();
+        tr = tr.nextElementSibling;
+      }
+      const inputs = rowInputs_(tr);
+      line.split('\t').forEach((cell, c) => {
+        const inp = inputs[startCol + c];
+        if(inp) setVal_(inp, cell);
+      });
+    });
+    return;
+  }
+
+  if(el.type === 'text'){
+    e.preventDefault();
+    const clean = text.replace(/\r?\n/g, ' ').replace(/\t/g, ' ').trim();
+    el.setRangeText(clean, el.selectionStart, el.selectionEnd, 'end');
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+});
+
+const connDot = document.getElementById('connDot');
+const connText = document.getElementById('connText');
+function setConn(ok){
+  connDot.className = 'dot ' + (ok ? 'on' : 'off');
+  connText.textContent = ok ? 'Connected' : 'Disconnected';
+}
+async function pingServer(){
+  try{
+    if(!navigator.onLine) throw new Error('offline');
+    const res = await fetch(SCRIPT_URL + '?uid=PING', { cache: 'no-store' });
+    await res.json();
+    setConn(true);
+  }catch(e){
+    setConn(false);
+  }
+}
+window.addEventListener('online', pingServer);
+window.addEventListener('offline', ()=> setConn(false));
+setInterval(pingServer, 30000);
+pingServer();
+document.getElementById('refreshBtn').addEventListener('click', ()=>{
+  cacheClearAll_();
+  location.reload();
+});
+</script>
+</body>
+</html>
