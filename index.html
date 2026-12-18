@@ -484,7 +484,7 @@
 
   <div class="card" id="noAccess">
     <h2>No access</h2>
-    <p class="sub">Aapko abhi koi tab allot nahi hua hai. Admin se contact karo.</p>
+    <p class="sub">You have not been assigned any tab yet. Please contact Admin.</p>
   </div>
 
   <div id="usersView">
@@ -699,7 +699,7 @@
         <label for="loginPass2">Confirm Password</label>
         <input class="authInput" id="loginPass2" type="password" autocomplete="new-password">
       </div>
-      <label class="authRemember"><input type="checkbox" id="rememberChk" checked> Is device par login yaad rakho</label>
+      <label class="authRemember"><input type="checkbox" id="rememberChk" checked> Remember login on this device</label>
       <button type="submit" class="btn" id="authBtn">Login</button>
     </form>
     <div class="authMsg" id="authMsg"></div>
@@ -709,10 +709,10 @@
 <div class="modalOverlay" id="cpModal">
   <div class="modalBox" style="text-align:left;">
     <div class="modalTitle" style="text-align:center;">Change Password</div>
-    <div class="fld" style="margin-bottom:10px;"><label for="cpOld">Purana Password</label><input class="authInput" id="cpOld" type="password" autocomplete="current-password"></div>
-    <div class="fld" style="margin-bottom:10px;"><label for="cpNew">Naya Password</label><input class="authInput" id="cpNew" type="password" autocomplete="new-password"></div>
-    <div class="fld" style="margin-bottom:10px;"><label for="cpNew2">Naya Password Dobara</label><input class="authInput" id="cpNew2" type="password" autocomplete="new-password"></div>
-    <label class="authRemember" style="margin:0 0 6px;"><input type="checkbox" id="cpShow"> Password dikhao</label>
+    <div class="fld" style="margin-bottom:10px;"><label for="cpOld">Old Password</label><input class="authInput" id="cpOld" type="password" autocomplete="current-password"></div>
+    <div class="fld" style="margin-bottom:10px;"><label for="cpNew">New Password</label><input class="authInput" id="cpNew" type="password" autocomplete="new-password"></div>
+    <div class="fld" style="margin-bottom:10px;"><label for="cpNew2">Confirm New Password</label><input class="authInput" id="cpNew2" type="password" autocomplete="new-password"></div>
+    <label class="authRemember" style="margin:0 0 6px;"><input type="checkbox" id="cpShow"> Show password</label>
     <div class="authMsg" id="cpMsg"></div>
     <button type="button" class="btn" id="cpSave" style="margin-bottom:8px;">Save</button>
     <button type="button" class="btn secondary" id="cpCancel">Cancel</button>
@@ -1245,7 +1245,7 @@ function loadXlsx_(){
   return new Promise((ok, no)=>{
     const sc = document.createElement('script');
     sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-    sc.onload = ok; sc.onerror = ()=> no(new Error('Excel library load nahi hui - internet check karo'));
+    sc.onload = ok; sc.onerror = ()=> no(new Error('Could not load Excel library - check internet'));
     document.head.appendChild(sc);
   });
 }
@@ -1266,9 +1266,9 @@ document.getElementById('dlBtn').addEventListener('click', async ()=>{
     st.textContent = 'Invalid date format (use dd/mm/yyyy)'; return;
   }
   const stages = DL_STAGES.filter(x => dlStagesBox.querySelector(`input[value="${x}"]`).checked);
-  if(!stages.length){ st.textContent = 'Kam se kam ek process select karo'; return; }
+  if(!stages.length){ st.textContent = 'Select at least one process'; return; }
   btn.disabled = true;
-  st.textContent = 'Excel ban rahi hai...';
+  st.textContent = 'Preparing Excel...';
   try{
     const [lists] = await Promise.all([Promise.all(stages.map(dlRows_)), loadXlsx_()]);
     const wb = XLSX.utils.book_new();
@@ -1282,7 +1282,7 @@ document.getElementById('dlBtn').addEventListener('click', async ()=>{
     });
     const part = (dFrom.value.trim() || 'start').replace(/\//g, '-') + '_to_' + (dTo.value.trim() || 'end').replace(/\//g, '-');
     XLSX.writeFile(wb, `Records_${stages.length === 1 ? stages[0] : 'Selected'}_${part}.xlsx`);
-    st.textContent = `Excel download ho gayi | ${stages.length} sheet | ${lists.reduce((t, l) => t + l.length, 0)} record(s)`;
+    st.textContent = `Excel downloaded | ${stages.length} sheet(s) | ${lists.reduce((t, l) => t + l.length, 0)} record(s)`;
   }catch(e){
     st.textContent = 'Could not download - ' + (e.message || 'check connection');
   }finally{
@@ -1716,7 +1716,7 @@ Auth.expired = function(){
   if(Auth.expiredFlag) return;
   Auth.expiredFlag = true;
   clearAuth_();
-  try{ sessionStorage.clear(); sessionStorage.setItem('bagNote', 'Session khatam ho gaya, dobara login karo'); }catch(e){}
+  try{ sessionStorage.clear(); sessionStorage.setItem('bagNote', 'Session expired, please login again'); }catch(e){}
   location.reload();
 };
 
@@ -1747,7 +1747,7 @@ function showAuth_(mode, msg){
   ov.classList.add('show');
   ov.classList.remove('loading');
   $('authTitle').textContent = mode === 'setup' ? 'Create Admin' : 'ERP | Bag Manufacturing';
-  $('authSub').textContent = mode === 'setup' ? 'Pehla Admin account banao' : 'Login karo';
+  $('authSub').textContent = mode === 'setup' ? 'Create the first Admin account' : 'Please login';
   $('confirmBox').style.display = mode === 'setup' ? '' : 'none';
   $('loginPass').autocomplete = mode === 'setup' ? 'new-password' : 'current-password';
   $('authBtn').textContent = mode === 'setup' ? 'Create Admin' : 'Login';
@@ -1770,10 +1770,10 @@ $('pwToggle').addEventListener('click', ()=>{
 $('authForm').addEventListener('submit', async (e)=>{
   e.preventDefault();
   const user = cleanId($('loginUser').value), pass = $('loginPass').value;
-  if(!user || !pass){ setMsg_('User ID aur Password daalo'); return; }
+  if(!user || !pass){ setMsg_('Enter User ID and Password'); return; }
   if(Auth.mode === 'setup'){
-    if(pass.length < 6){ setMsg_('Password kam se kam 6 characters ka ho'); return; }
-    if(pass !== $('loginPass2').value){ setMsg_('Dono password same nahi hain'); return; }
+    if(pass.length < 6){ setMsg_('Password must be at least 6 characters'); return; }
+    if(pass !== $('loginPass2').value){ setMsg_('Both passwords do not match'); return; }
   }
   const btn = $('authBtn');
   btn.disabled = true;
@@ -1783,8 +1783,8 @@ $('authForm').addEventListener('submit', async (e)=>{
     const res = await _fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: Auth.mode === 'setup' ? 'setupAdmin' : 'login', user, pass, remember }) });
     const d = await res.json();
     if(!d.ok){
-      if(Auth.mode === 'setup' && /pehle se/.test(d.error || '')) showAuth_('login', d.error);
-      else setMsg_(d.error || 'Login nahi hua');
+      if(Auth.mode === 'setup' && /already/.test(d.error || '')) showAuth_('login', d.error);
+      else setMsg_(d.error || 'Login failed');
       return;
     }
     Auth.token = d.token; Auth.user = d.user;
@@ -1792,7 +1792,7 @@ $('authForm').addEventListener('submit', async (e)=>{
     $('loginPass').value = ''; $('loginPass2').value = '';
     enterApp_();
   }catch(err){
-    setMsg_('Server se connect nahi ho paya');
+    setMsg_('Could not connect to server');
   }finally{
     btn.disabled = false;
   }
@@ -1843,16 +1843,16 @@ function enterApp_(){
   $('cpShow').addEventListener('change', (e)=> ids.forEach(i => { $(i).type = e.target.checked ? 'text' : 'password'; }));
   $('cpSave').addEventListener('click', async ()=>{
     const old = $('cpOld').value, np = $('cpNew').value, np2 = $('cpNew2').value;
-    if(!old){ say('Purana password daalo'); return; }
-    if(np.length < 6){ say('Naya password kam se kam 6 characters ka ho'); return; }
-    if(np !== np2){ say('Dono naye password same nahi hain'); return; }
-    if(np === old){ say('Naya password purane se alag ho'); return; }
+    if(!old){ say('Enter the old password'); return; }
+    if(np.length < 6){ say('New password must be at least 6 characters'); return; }
+    if(np !== np2){ say('The two new passwords do not match'); return; }
+    if(np === old){ say('New password must be different from the old one'); return; }
     $('cpSave').disabled = true; say('Saving...', true);
     try{
       const d = await (await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'changePass', old, pass: np }) })).json();
-      if(d && d.ok === true){ say('Password badal gaya', true); setTimeout(()=> m.classList.remove('show'), 1200); }
-      else say((d && d.error) || 'Password nahi badla - naya script deploy karo');
-    }catch(e){ say('Server se connect nahi ho paya'); }
+      if(d && d.ok === true){ say('Password changed', true); setTimeout(()=> m.classList.remove('show'), 1200); }
+      else say((d && d.error) || 'Password not changed - deploy the latest script');
+    }catch(e){ say('Could not connect to server'); }
     finally{ $('cpSave').disabled = false; }
   });
 })();
@@ -1905,7 +1905,7 @@ function bindUsers_(stageTabs){
   }
   function render_(users){
     const box = $('usersList');
-    if(!users.length){ box.innerHTML = '<p class="sub">Koi user nahi hai</p>'; return; }
+    if(!users.length){ box.innerHTML = '<p class="sub">No users</p>'; return; }
     box.innerHTML = users.map(u => {
       const self = u.id === Auth.user.id, adm = u.role === 'ADMIN';
       return `<div class="uCard" data-id="${esc(u.id)}">
@@ -1927,27 +1927,27 @@ function bindUsers_(stageTabs){
     setMsgOn('uMsg', 'Loading...', true);
     try{
       const d = await api_({ action: 'userList' });
-      if(!d.ok){ setMsgOn('uMsg', d.error || 'Users load nahi hue'); return; }
+      if(!d.ok){ setMsgOn('uMsg', d.error || 'Could not load users'); return; }
       setMsgOn('uMsg', '');
       render_(d.users);
-    }catch(e){ setMsgOn('uMsg', 'Server se connect nahi ho paya'); }
+    }catch(e){ setMsgOn('uMsg', 'Could not connect to server'); }
   }
   $('nuCreate').addEventListener('click', async ()=>{
     const user = cleanId($('nuId').value), pass = $('nuPass').value, role = $('nuRole').value;
-    if(user.length < 2){ setMsgOn('nuMsg', 'User ID kam se kam 2 characters ka ho'); return; }
-    if(pass.length < 6){ setMsgOn('nuMsg', 'Password kam se kam 6 characters ka ho'); return; }
+    if(user.length < 2){ setMsgOn('nuMsg', 'User ID must be at least 2 characters'); return; }
+    if(pass.length < 6){ setMsgOn('nuMsg', 'Password must be at least 6 characters'); return; }
     const tabs = [...$('nuTabs').querySelectorAll('input:checked')].map(i => i.value);
-    if(role === 'USER' && !tabs.length){ setMsgOn('nuMsg', 'Kam se kam ek tab chuno'); return; }
+    if(role === 'USER' && !tabs.length){ setMsgOn('nuMsg', 'Select at least one tab'); return; }
     $('nuCreate').disabled = true;
     setMsgOn('nuMsg', 'Saving...', true);
     try{
       const d = await api_({ action: 'userSave', create: true, user, pass, role, tabs });
-      if(!d.ok){ setMsgOn('nuMsg', d.error || 'User nahi bana'); return; }
-      setMsgOn('nuMsg', user + ' ban gaya', true);
+      if(!d.ok){ setMsgOn('nuMsg', d.error || 'Could not create user'); return; }
+      setMsgOn('nuMsg', user + ' created', true);
       $('nuId').value = ''; $('nuPass').value = '';
       $('nuTabs').innerHTML = tabChecks([], $('nuRole').value === 'ADMIN');
       render_(d.users);
-    }catch(e){ setMsgOn('nuMsg', 'Server se connect nahi ho paya'); }
+    }catch(e){ setMsgOn('nuMsg', 'Could not connect to server'); }
     finally{ $('nuCreate').disabled = false; }
   });
   $('usersList').addEventListener('change', (e)=>{
@@ -1965,25 +1965,25 @@ function bindUsers_(stageTabs){
     if(btn.classList.contains('uSave')){
       const role = card.querySelector('.uRole').value;
       const tabs = [...card.querySelectorAll('.tabChecks input')].filter(i => i.checked).map(i => i.value);
-      if(role === 'USER' && !tabs.length && !confirm(id + ' ko koi tab nahi milega. Save karein?')) return;
+      if(role === 'USER' && !tabs.length && !confirm(id + ' will have no tab access. Save?')) return;
       payload = { action: 'userSave', user: id, role, tabs, active: card.querySelector('.uActive').checked };
     }else if(btn.classList.contains('uPass')){
-      const pw = prompt(id + ' ka naya password (kam se kam 6 characters):');
+      const pw = prompt('New password for ' + id + ' (at least 6 characters):');
       if(pw == null) return;
-      if(pw.length < 6){ setMsgOn('uMsg', 'Password kam se kam 6 characters ka ho'); return; }
+      if(pw.length < 6){ setMsgOn('uMsg', 'Password must be at least 6 characters'); return; }
       payload = { action: 'userPass', user: id, pass: pw };
     }else if(btn.classList.contains('uDel')){
-      if(!confirm(id + ' ko delete karein?')) return;
+      if(!confirm('Delete ' + id + '?')) return;
       payload = { action: 'userDelete', user: id };
     }else return;
     btn.disabled = true;
     setMsgOn('uMsg', 'Saving...', true);
     try{
       const d = await api_(payload);
-      if(!d.ok){ setMsgOn('uMsg', d.error || 'Nahi hua'); return; }
-      setMsgOn('uMsg', 'Ho gaya', true);
+      if(!d.ok){ setMsgOn('uMsg', d.error || 'Failed'); return; }
+      setMsgOn('uMsg', 'Done', true);
       render_(d.users);
-    }catch(err){ setMsgOn('uMsg', 'Server se connect nahi ho paya'); }
+    }catch(err){ setMsgOn('uMsg', 'Could not connect to server'); }
     finally{ btn.disabled = false; }
   });
 }
@@ -2002,7 +2002,7 @@ function bindUsers_(stageTabs){
     const d = await (await _fetch(SCRIPT_URL + '?action=authstatus')).json();
     showAuth_(d && d.hasUsers === false ? 'setup' : 'login', note);
   }catch(e){
-    showAuth_('login', 'Server se connect nahi ho paya. Internet check karke Refresh karo');
+    showAuth_('login', 'Could not connect to server. Check internet and press Refresh');
   }
 })();
 })();
