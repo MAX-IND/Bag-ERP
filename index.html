@@ -673,8 +673,12 @@
             </div>
           </div>
         </div>
+        <div class="form-grid" style="margin-top:12px;">
+          <div style="flex:1;min-width:240px;"><label>Closing Remark (needed to close the order)</label><input type="text" id="reRemark" placeholder="Reason for closing" autocomplete="off"></div>
+        </div>
         <div class="actions-bar" style="margin-top:14px;">
           <button type="button" class="btn" id="reSave">Save Revision</button>
+          <button type="button" class="btn secondary" id="reClose">Close Order</button>
           <button type="button" class="btn danger" id="reDel">Delete Order</button>
         </div>
       </div>
@@ -1337,7 +1341,7 @@ document.getElementById('dlBtn').addEventListener('click', async ()=>{
 (function(){
   const $e = id => document.getElementById(id);
   const msg = (t, cls) => { const m = $e('reMsg'); m.textContent = t || ''; m.style.color = cls === 'err' ? 'var(--danger)' : cls === 'ok' ? 'var(--ok)' : 'var(--muted)'; };
-  let curUid = '';
+  let curUid = '', curClosed = false;
   $e('reUid').addEventListener('input', (e)=>{ e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9/]/g, ''); });
   async function loadOrder_(){
     const uid = $e('reUid').value.trim().toUpperCase();
@@ -1346,7 +1350,9 @@ document.getElementById('dlBtn').addEventListener('click', async ()=>{
     try{
       const d = await (await fetch(SCRIPT_URL + '?action=orderget&uid=' + encodeURIComponent(uid))).json();
       if(!d || d.ok !== true){ $e('reForm').style.display = 'none'; msg((d && d.error) || 'Could not load order - deploy the latest script', 'err'); return; }
-      curUid = d.uid;
+      curUid = d.uid; curClosed = !!d.closed;
+      $e('reRemark').value = d.closed || ''; $e('reRemark').disabled = curClosed;
+      $e('reClose').textContent = curClosed ? 'Reopen Order' : 'Close Order';
       $e('reClient').value = d.client || '';
       $e('rePO').value = d.po || '';
       $e('reItem').value = d.item || '';
@@ -1385,6 +1391,19 @@ document.getElementById('dlBtn').addEventListener('click', async ()=>{
       else msg((d && d.error) || 'Could not save - deploy the latest script', 'err');
     }catch(e){ msg('Could not connect to server', 'err'); }
     finally{ $e('reSave').disabled = false; }
+  });
+  $e('reClose').addEventListener('click', async ()=>{
+    if(!curUid) return;
+    const remark = $e('reRemark').value.trim();
+    if(!curClosed && !remark){ msg('Enter a closing remark', 'err'); $e('reRemark').focus(); return; }
+    if(!confirm((curClosed ? 'Reopen order ' : 'Close order ') + curUid + '?')) return;
+    $e('reClose').disabled = true; msg('Saving...');
+    try{
+      const d = await (await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(curClosed ? { action: 'orderReopen', uid: curUid } : { action: 'orderClose', uid: curUid, remark }) })).json();
+      if(d && d.ok === true) done_('Order ' + curUid + (curClosed ? ' reopened' : ' closed'));
+      else msg((d && d.error) || 'Could not save - deploy the latest script', 'err');
+    }catch(e){ msg('Could not connect to server', 'err'); }
+    finally{ $e('reClose').disabled = false; }
   });
   $e('reDel').addEventListener('click', async ()=>{
     if(!curUid) return;
