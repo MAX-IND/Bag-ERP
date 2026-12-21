@@ -479,7 +479,7 @@
       <button type="button" class="tab" data-pane="pendingCard">Cutting Stock</button>
       <button type="button" class="tab" data-pane="recordsPane">Records</button>
       <button type="button" class="tab" data-pane="excelPane">Excel Download</button>
-      <button type="button" class="tab" data-pane="revisePane" id="reviseTab" style="display:none;">Revise / Delete Order</button>
+      <button type="button" class="tab" data-pane="revisePane" id="reviseTab" style="display:none;">Revise Order</button>
     </div>
   </div>
 
@@ -679,7 +679,6 @@
         <div class="actions-bar" style="margin-top:14px;">
           <button type="button" class="btn" id="reSave">Save Revision</button>
           <button type="button" class="btn secondary" id="reClose">Close Order</button>
-          <button type="button" class="btn danger" id="reDel">Delete Order</button>
         </div>
       </div>
     </div>
@@ -1337,7 +1336,7 @@ document.getElementById('dlBtn').addEventListener('click', async ()=>{
 });
 
 
-// ---- Order: Revise / Delete ----
+// ---- Order: Revise ----
 (function(){
   const $e = id => document.getElementById(id);
   const msg = (t, cls) => { const m = $e('reMsg'); m.textContent = t || ''; m.style.color = cls === 'err' ? 'var(--danger)' : cls === 'ok' ? 'var(--ok)' : 'var(--muted)'; };
@@ -1404,17 +1403,6 @@ document.getElementById('dlBtn').addEventListener('click', async ()=>{
       else msg((d && d.error) || 'Could not save - deploy the latest script', 'err');
     }catch(e){ msg('Could not connect to server', 'err'); }
     finally{ $e('reClose').disabled = false; }
-  });
-  $e('reDel').addEventListener('click', async ()=>{
-    if(!curUid) return;
-    if(!confirm('Delete order ' + curUid + '? This cannot be undone.')) return;
-    $e('reDel').disabled = true; msg('Deleting...');
-    try{
-      const d = await (await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'orderDelete', uid: curUid }) })).json();
-      if(d && d.ok === true) done_('Order ' + curUid + ' deleted');
-      else msg((d && d.error) || 'Could not delete - deploy the latest script', 'err');
-    }catch(e){ msg('Could not connect to server', 'err'); }
-    finally{ $e('reDel').disabled = false; }
   });
 })();
 
