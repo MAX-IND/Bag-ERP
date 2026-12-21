@@ -417,7 +417,7 @@
   body.no-access .wrap > #noAccess{display:block !important;}
   #usersView{display:none;}
   body.view-users #usersView{display:block;}
-  body.view-users .entryCard,body.view-users #pendingCard,body.view-users #recordsPane,body.view-users #excelPane,body.view-users #filterCard,body.view-users #recTabs{display:none !important;}
+  body.view-users .entryCard,body.view-users #pendingCard,body.view-users #recordsPane,body.view-users #excelPane,body.view-users #revisePane,body.view-users #filterCard,body.view-users #recTabs{display:none !important;}
   .uCard{border:1px solid var(--border-subtle);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;background:var(--card);}
   .uHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
   .uName{font-weight:800;font-size:14px;color:var(--accent);}
@@ -479,6 +479,7 @@
       <button type="button" class="tab" data-pane="pendingCard">Cutting Stock</button>
       <button type="button" class="tab" data-pane="recordsPane">Records</button>
       <button type="button" class="tab" data-pane="excelPane">Excel Download</button>
+      <button type="button" class="tab" data-pane="revisePane" id="reviseTab" style="display:none;">Revise / Delete Order</button>
     </div>
   </div>
 
@@ -642,6 +643,40 @@
           <thead id="filterHead"></thead>
           <tbody id="filterBody"></tbody>
         </table>
+      </div>
+    </div>
+
+    <div id="revisePane" style="display:none;">
+      <div class="form-grid" style="align-items:flex-end;">
+        <div style="flex:1;min-width:180px;">
+          <label>Order ID</label>
+          <input type="text" class="uid" id="reUid" placeholder="Select Order ID" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </div>
+        <div>
+          <button type="button" class="btn" id="reLoadBtn">Load Order</button>
+        </div>
+      </div>
+      <div id="reMsg" style="font-size:12px;margin-top:10px;color:var(--muted);"></div>
+      <div id="reForm" style="display:none;margin-top:12px;">
+        <div id="reInfo" style="font-size:12px;color:var(--muted);margin-bottom:12px;"></div>
+        <div class="form-grid">
+          <div style="flex:1;min-width:200px;"><label>Client Name *</label><input type="text" id="reClient" autocomplete="off" style="text-transform:uppercase;"></div>
+          <div style="flex:1;min-width:200px;"><label>Client PO</label><input type="text" id="rePO" autocomplete="off" style="text-transform:uppercase;"></div>
+          <div style="flex:1;min-width:200px;"><label>Style Name *</label><input type="text" id="reItem" autocomplete="off" style="text-transform:uppercase;"></div>
+          <div style="flex:1;min-width:140px;"><label>Order Qty *</label><input type="number" id="reQty" min="1"></div>
+          <div style="flex:1;min-width:140px;"><label>Price Per Pcs</label><input type="number" id="rePrice" min="0" step="any"></div>
+          <div style="flex:1;min-width:180px;">
+            <label>Committed Delivery Date</label>
+            <div class="dateWrap">
+              <input type="text" class="dmy" id="reDelivery" placeholder="dd/mm/yyyy" inputmode="numeric" autocomplete="off">
+              <span class="cal">&#128197;<input type="date" tabindex="-1" data-for="reDelivery"></span>
+            </div>
+          </div>
+        </div>
+        <div class="actions-bar" style="margin-top:14px;">
+          <button type="button" class="btn" id="reSave">Save Revision</button>
+          <button type="button" class="btn danger" id="reDel">Delete Order</button>
+        </div>
       </div>
     </div>
 
@@ -830,6 +865,11 @@ function renderInfo(tr){
     infoEl.classList.add('err');
     return;
   }
+  if(info.closed){
+    infoEl.textContent = 'Order closed: ' + info.closed;
+    infoEl.classList.add('err');
+    return;
+  }
   const t = info.totals || {};
   const done = t[stageEl.value] || 0;
   let txt = `${info.item} | Order: ${info.orderQty} | ${stageEl.value} done: ${done} | Remaining: ${info.orderQty - done}`;
@@ -1011,10 +1051,12 @@ const PENDING = {
 function hasPending_(){ return !!PENDING[stageEl.value]; }
 function showPane_(){
   const has = hasPending_();
-  const view = (!has && recPane === 'pendingCard') ? 'recordsPane' : recPane;
+  const isOrder = stageEl.value === 'Order';
+  const view = ((!has && recPane === 'pendingCard') || (!isOrder && recPane === 'revisePane')) ? 'recordsPane' : recPane;
   pendingTab.style.display = has ? '' : 'none';
+  document.getElementById('reviseTab').style.display = isOrder ? '' : 'none';
   document.body.classList.toggle('view-list', view !== 'entry');
-  ['pendingCard','recordsPane','excelPane'].forEach(id => document.getElementById(id).style.display = id === view ? '' : 'none');
+  ['pendingCard','recordsPane','excelPane','revisePane'].forEach(id => document.getElementById(id).style.display = id === view ? '' : 'none');
   recTabs.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.pane === view));
 }
 recTabs.addEventListener('click', (e)=>{
@@ -1290,6 +1332,73 @@ document.getElementById('dlBtn').addEventListener('click', async ()=>{
   }
 });
 
+
+// ---- Order: Revise / Delete ----
+(function(){
+  const $e = id => document.getElementById(id);
+  const msg = (t, cls) => { const m = $e('reMsg'); m.textContent = t || ''; m.style.color = cls === 'err' ? 'var(--danger)' : cls === 'ok' ? 'var(--ok)' : 'var(--muted)'; };
+  let curUid = '';
+  $e('reUid').addEventListener('input', (e)=>{ e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9/]/g, ''); });
+  async function loadOrder_(){
+    const uid = $e('reUid').value.trim().toUpperCase();
+    if(!uid){ msg('Enter Order ID', 'err'); return; }
+    $e('reLoadBtn').disabled = true; msg('Loading...');
+    try{
+      const d = await (await fetch(SCRIPT_URL + '?action=orderget&uid=' + encodeURIComponent(uid))).json();
+      if(!d || d.ok !== true){ $e('reForm').style.display = 'none'; msg((d && d.error) || 'Could not load order - deploy the latest script', 'err'); return; }
+      curUid = d.uid;
+      $e('reClient').value = d.client || '';
+      $e('rePO').value = d.po || '';
+      $e('reItem').value = d.item || '';
+      $e('reQty').value = d.qty || '';
+      $e('rePrice').value = d.price === '' ? '' : d.price;
+      $e('reDelivery').value = dmy_(d.delivery || '');
+      const u = d.usage || {};
+      $e('reInfo').textContent = 'Order ' + d.uid + (d.closed ? ' | CLOSED: ' + d.closed : '') + ' | Done so far - ' +
+        ['Cutting','Loading','Offload','Finishing','FG','Dispatch'].map(s => s + ': ' + (u[s] || 0)).join(', ');
+      $e('reForm').style.display = '';
+      msg('');
+    }catch(e){ msg('Could not connect to server', 'err'); }
+    finally{ $e('reLoadBtn').disabled = false; }
+  }
+  $e('reLoadBtn').addEventListener('click', loadOrder_);
+  $e('reUid').addEventListener('keydown', (e)=>{ if(e.key === 'Enter' && !document.querySelector('.dd[style*="block"]')){ e.preventDefault(); loadOrder_(); } });
+  function done_(text){
+    cacheClearAll_(); loadOrderData_();
+    $e('reForm').style.display = 'none'; $e('reUid').value = ''; curUid = '';
+    msg(text, 'ok');
+  }
+  $e('reSave').addEventListener('click', async ()=>{
+    if(!curUid) return;
+    const client = $e('reClient').value.trim().toUpperCase(), item = $e('reItem').value.trim().toUpperCase().replace(/\s+/g, '_');
+    const qty = Number($e('reQty').value), priceRaw = $e('rePrice').value.trim();
+    const dText = $e('reDelivery').value.trim(), delivery = dText ? parseDate_(dText) : '';
+    if(!client){ msg('Client Name is required', 'err'); return; }
+    if(!item){ msg('Style Name is required', 'err'); return; }
+    if(!(qty > 0)){ msg('Order Qty must be greater than 0', 'err'); return; }
+    if(priceRaw !== '' && !(Number(priceRaw) >= 0)){ msg('Invalid Price Per Pcs', 'err'); return; }
+    if(dText && !delivery){ msg('Invalid Delivery Date (dd/mm/yyyy)', 'err'); return; }
+    $e('reSave').disabled = true; msg('Saving...');
+    try{
+      const d = await (await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'orderRevise', uid: curUid, clientName: client, clientPO: $e('rePO').value.trim(), item, qty, price: priceRaw === '' ? '' : Number(priceRaw), delivery }) })).json();
+      if(d && d.ok === true) done_('Order ' + curUid + ' revised');
+      else msg((d && d.error) || 'Could not save - deploy the latest script', 'err');
+    }catch(e){ msg('Could not connect to server', 'err'); }
+    finally{ $e('reSave').disabled = false; }
+  });
+  $e('reDel').addEventListener('click', async ()=>{
+    if(!curUid) return;
+    if(!confirm('Delete order ' + curUid + '? This cannot be undone.')) return;
+    $e('reDel').disabled = true; msg('Deleting...');
+    try{
+      const d = await (await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'orderDelete', uid: curUid }) })).json();
+      if(d && d.ok === true) done_('Order ' + curUid + ' deleted');
+      else msg((d && d.error) || 'Could not delete - deploy the latest script', 'err');
+    }catch(e){ msg('Could not connect to server', 'err'); }
+    finally{ $e('reDel').disabled = false; }
+  });
+})();
+
 document.getElementById('addRowBtn').addEventListener('click', addRow);
 refreshContractor();
 addRow();
@@ -1502,14 +1611,14 @@ function groupList_(el){
   if(el && el.classList && el.classList.contains('rowCon') && stageEl.value === 'Offload') return offloadGroupsFor_(el.closest('tr'));
   if(el && el.matches && el.matches('#itemRows .uid')) return entryIds_();
   if(el && el.id === 'clientName') return orderData.clients;
-  if(el && el.id === 'dUid') return orderData.ids;
+  if(el && (el.id === 'dUid' || el.id === 'reUid')) return orderData.ids;
   if(el && el.matches && el.matches('#orderRows .oItem')) return stylesFor_();
   if(el && el.id === 'pFUid') return pendOptions.uid;
   if(el && el.id === 'pFGroup') return pendOptions.group;
   if(el && el.id === 'byInput') return (groups.LoadOffload || []).slice().sort((a, b) => a.localeCompare(b));
   return (groups[GROUP_KEY[stageEl.value]] || []).slice().sort((a, b) => a.localeCompare(b));
 }
-function isGroupInput_(el){ return !!el && !!el.matches && el.matches('#itemRows .uid, .rowCon, #fContractor, #byInput, #pFUid, #pFGroup, #clientName, #orderRows .oItem, #dUid'); }
+function isGroupInput_(el){ return !!el && !!el.matches && el.matches('#itemRows .uid, .rowCon, #fContractor, #byInput, #pFUid, #pFGroup, #clientName, #orderRows .oItem, #dUid, #reUid'); }
 function closeDD(){ dd.style.display = 'none'; ddInput = null; }
 function placeDD(){
   if(!ddInput) return;
@@ -1575,7 +1684,7 @@ document.addEventListener('keydown', (e)=>{
   }else if(e.key === 'Enter'){
     e.preventDefault(); pick_(items[ddIndex]?.textContent || '');
   }else if(e.key === 'Tab'){
-    if(ddTouched && ddInput.value.trim() && !ddInput.matches('#clientName, #orderRows .oItem, #dUid')) pick_(items[ddIndex]?.textContent || '');
+    if(ddTouched && ddInput.value.trim() && !ddInput.matches('#clientName, #orderRows .oItem, #dUid, #reUid')) pick_(items[ddIndex]?.textContent || '');
   }else if(e.key === 'Escape'){
     closeDD();
   }
@@ -2000,6 +2109,7 @@ function bindUsers_(stageTabs){
   }
   try{
     const d = await (await _fetch(SCRIPT_URL + '?action=authstatus')).json();
+    if(d && d.blocked){ showAuth_('login', d.message || 'Please contact the developer.'); $('authBtn').disabled = true; return; }
     showAuth_(d && d.hasUsers === false ? 'setup' : 'login', note);
   }catch(e){
     showAuth_('login', 'Could not connect to server. Check internet and press Refresh');
