@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Process Entry — Bag Manufacturing ERP (v85)</title>
+<title>Process Entry — Bag Manufacturing ERP (v90)</title>
 <style>
   :root{
     --accent:#163a6b;
@@ -482,7 +482,7 @@
 <div class="topbar">
   <div class="tb-left">
     <div class="appname">ERP <span style="opacity:.5">|</span> Bag Manufacturing</div>
-    <span class="badge-mod">Process Entry · v85</span>
+    <span class="badge-mod">Process Entry · v90</span>
   </div>
   <div class="tb-center">
     <div class="conn"><span class="dot" id="connDot"></span><span id="connText">Checking...</span></div>
@@ -558,6 +558,7 @@
       <h2>Users</h2>
       <div id="uMsg" class="authMsg"></div>
       <div id="usersList"></div>
+      <button type="button" class="btn" id="uSaveAll">Save All</button>
     </div>
   </div>
 
@@ -746,6 +747,10 @@
           <label>Group Name</label>
           <input type="text" id="pFGroup" placeholder="All" autocomplete="off">
         </div>
+        <div style="flex:1;min-width:150px;">
+          <label>Slip Number</label>
+          <input type="text" id="pFSlip" placeholder="All" autocomplete="off" style="text-transform:uppercase;">
+        </div>
         <div>
           <button type="button" class="btn" id="pFilterBtn">Filter</button>
         </div>
@@ -928,6 +933,22 @@
     <button type="button" class="btn" id="uidOkBtn">OK</button>
   </div>
 </div>
+
+<div class="modalOverlay" id="doneModal">
+  <div class="modalBox">
+    <div class="modalTitle">Done</div>
+    <div class="modalUids" id="doneText" style="text-align:center;white-space:pre-line;"></div>
+    <button type="button" class="btn" id="doneOkBtn">OK</button>
+  </div>
+</div>
+<script>
+function donePopup(text){
+  document.getElementById('doneText').textContent = text;
+  document.getElementById('doneModal').classList.add('show');
+  document.getElementById('doneOkBtn').focus();
+}
+document.getElementById('doneOkBtn').addEventListener('click', ()=> document.getElementById('doneModal').classList.remove('show'));
+</script>
 
 <script>const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwjCskFP2PFKQ3Kx3cXxGQtgvY2ofjZX-TdFV-6VUPAvBuprqhANVzFG1PPWg-gxNjl/exec';</script>
 <script>
@@ -1374,6 +1395,7 @@ document.getElementById('createBomBtn').addEventListener('click', async ()=>{
     const d = await (await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'createBom', clientName, styleName }) })).json();
     if(!d || d.ok !== true || !d.bomId){ show((d && d.error) || 'Could not create BOM', '#f87171'); return; }
     show('BOM created: ' + d.bomId, '#4ade80');
+    donePopup('BOM created: ' + d.bomId);
     clEl.value = '';
     stEl.value = '';
     cacheClearAll_();
@@ -1476,6 +1498,7 @@ document.getElementById('saveBomBtn').addEventListener('click', async ()=>{
     bomStyleRows.querySelectorAll('tr').forEach(tr => updateBomStyleStatusRow_(tr, true));
     const bomSummary = Object.entries(result.boms || {}).map(([k, v]) => `${k}: ${v}`).join(', ');
     showBomStatus(`Saved | ${result.mappedCount || 0} material row(s) mapped${bomSummary ? ' (' + bomSummary + ')' : ''}`, 'ok');
+    donePopup(`BOM saved | ${result.mappedCount || 0} material row(s) mapped${bomSummary ? ' (' + bomSummary + ')' : ''}`);
     bomMatsAuto = true;
     setBomLock_(true);
   }catch(e){
@@ -1556,6 +1579,7 @@ document.getElementById('bkBtn').addEventListener('click', async ()=>{
     show('Moving data...');
     const d = await call({ action: 'backupRun', ids: p.ids });
     show(`Done | ${d.ids.length} order(s) moved\n${lines(d)}`, '#4ade80');
+    donePopup(`Backup done | ${d.ids.length} order(s) moved\n${lines(d)}`);
     cacheClearAll_();
     await loadOrderData_();
   }catch(e){
@@ -1811,10 +1835,11 @@ async function loadCutIds_(){
 }
 
 let pendLoaded = false;
-let pendOptions = { uid: [], group: [] };
+let pendOptions = { uid: [], group: [], slip: [] };
 const pFUid = document.getElementById('pFUid');
 const pFGroup = document.getElementById('pFGroup');
-const pApplied = { uid: '', group: '' };
+const pFSlip = document.getElementById('pFSlip');
+const pApplied = { uid: '', group: '', slip: '' };
 
 function cellClass_(k){
   if(['qty','orderQty','prev','done','pending'].includes(k)) return 'num';
@@ -1829,9 +1854,9 @@ function renderPending(){
   const fu = pApplied.uid;
   const fg = pApplied.group;
   const rows = isOff
-    ? pendRows.filter(r => (!fu || String(r.uid).toUpperCase().includes(fu)) && (!fg || String(r.group || '').toUpperCase().includes(fg)))
+    ? pendRows.filter(r => (!fu || String(r.uid).toUpperCase().includes(fu)) && (!fg || String(r.group || '').toUpperCase().includes(fg)) && (!pApplied.slip || slipOf_(r) === pApplied.slip))
     : pendRows;
-  const keys = isOff ? ['uid','client','item','prev','done','pending','group'] : ['uid','client','item','orderQty','prev','done','pending'];
+  const keys = isOff ? ['uid','client','item','prev','done','pending','group','slip'] : ['uid','client','item','orderQty','prev','done','pending'];
   document.getElementById('pendingBody').innerHTML = rows.map(r => '<tr>' +
     keys.map(k => `<td class="${cellClass_(k)}">${esc(r[k])}</td>`).join('') + '</tr>').join('');
   const total = rows.reduce((t, r) => t + (Number(r.pending) || 0), 0);
@@ -1843,11 +1868,12 @@ function renderPending(){
 function applyPendFilter_(){
   pApplied.uid = pFUid.value.trim().toUpperCase();
   pApplied.group = pFGroup.value.trim().toUpperCase();
+  pApplied.slip = pFSlip.value.trim().toUpperCase();
   renderPending();
 }
-[pFUid, pFGroup].forEach(el => el.addEventListener('input', ()=>{
+[pFUid, pFGroup, pFSlip].forEach(el => el.addEventListener('input', ()=>{
   if(el === pFUid) el.value = el.value.toUpperCase();
-  if(!pFUid.value.trim() && !pFGroup.value.trim()) applyPendFilter_();
+  if(!pFUid.value.trim() && !pFGroup.value.trim() && !pFSlip.value.trim()) applyPendFilter_();
 }));
 document.getElementById('pFilterBtn').addEventListener('click', applyPendFilter_);
 
@@ -1858,9 +1884,40 @@ function applyPendingData_(stage, data){
   pendLoaded = true;
   pendOptions.uid = [...new Set(pendRows.map(r => String(r.uid)))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   pendOptions.group = [...new Set(pendRows.map(r => String(r.group || '')).filter(String))].sort((a, b) => a.localeCompare(b));
+  pendOptions.slip = [...new Set(pendRows.map(slipOf_))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   renderPending();
   refreshDD_();
+  fillSlip_();
 }
+
+// Offload: Slip Number dalte hi Order ID, Order Details aur Group Name apne aap bhar jaye
+function slipOf_(r){ return String(r.slip || 'NA').trim().toUpperCase(); }
+function fillSlip_(){
+  if(stageEl.value !== 'Offload' || !pendLoaded) return;
+  const slip = document.getElementById('slipInput').value.trim().toUpperCase();
+  const auto = [...itemRows.children].find(tr => tr.dataset.slip);
+  if(auto && auto.dataset.slip === slip) return;
+  const list = new Map();
+  if(slip && slip !== 'NA') pendRows.filter(r => slipOf_(r) === slip).forEach(r => list.set(r.uid + '|' + r.group, r));
+  if(auto || list.size) itemRows.innerHTML = '';
+  list.forEach(r => {
+    addRow();
+    const tr = itemRows.lastElementChild;
+    tr.dataset.slip = slip;
+    const uidEl = tr.querySelector('.uid');
+    uidEl.value = String(r.uid).trim().toUpperCase();
+    tr.querySelector('.rowCon').value = String(r.group || '').trim();
+    uidEl.dispatchEvent(new Event('change'));
+  });
+  if(!itemRows.children.length) addRow();
+  if(slip && slip !== 'NA' && !list.size) showStatus('No pending offload for Slip Number ' + slip, 'err');
+  else showStatus('', '');
+}
+let slipTimer = null;
+document.getElementById('slipInput').addEventListener('input', ()=>{
+  clearTimeout(slipTimer);
+  slipTimer = setTimeout(fillSlip_, 500);
+});
 
 async function loadPending(){
   showPane_();
@@ -1877,7 +1934,7 @@ async function loadPending(){
   pendLoaded = false;
   document.getElementById('pendingBody').innerHTML = '';
   const heads = isOff
-    ? ['ORDER ID','CLIENT NAME','MODEL NAME','TOTAL ' + prev,'TOTAL ' + next, next + ' PENDING','GROUP NAME']
+    ? ['ORDER ID','CLIENT NAME','MODEL NAME','TOTAL ' + prev,'TOTAL ' + next, next + ' PENDING','GROUP NAME','SLIP NUMBER']
     : ['ORDER ID','CLIENT NAME','MODEL NAME','ORDER QTY','TOTAL ' + prev,'TOTAL ' + next, lastCol || (next + ' PENDING')];
   document.getElementById('pendingHead').innerHTML = '<tr>' + heads.map(c => `<th>${c}</th>`).join('') + '</tr>';
   const status = document.getElementById('pendingStatus');
@@ -1967,6 +2024,27 @@ filterBtn.addEventListener('click', async ()=>{
     const slips = (data && data.slips) || [];
     document.getElementById('slipBody').innerHTML = slips.map(s => `<tr><td>${esc(s.slip)}</td><td class="nw">${esc(s.uid)}</td><td class="num">${s.load}</td><td class="num">${s.offload}</td><td class="num">${s.load - s.offload}</td></tr>`).join('');
     document.getElementById('slipWrap').style.display = slips.length ? '' : 'none';
+
+    // Loading / Offload: records aur slip summary ek hi table me, dono ka header order same
+    if(BY_LABEL[stage]){
+      const isLoad = stage === 'Loading';
+      const keyOf = r => String(r.slip || '') + '|' + String(r.uid).trim().toUpperCase();
+      const sum = new Map(slips.map(s => [keyOf(s), s]));
+      const groups = new Map();
+      rows.forEach(r => { const k = keyOf(r); if(!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+      const heads = ['Date','Order ID','Client Name','Model Name',GROUP_LABEL[stage],'Loading Qty','Offload Qty','Pending Qty','Slip Number'];
+      filterHead.innerHTML = '<tr>' + heads.map(c => `<th>${c}</th>`).join('') + '</tr>';
+      filterBody.innerHTML = [...groups].map(([k, list]) => list.map((r, i) => {
+        const s = sum.get(k);
+        // slip ka total ek hi judi cell me, taaki double na lage
+        const tot = v => i ? '' : `<td class="num" rowspan="${list.length}">${s ? v(s) : '-'}</td>`;
+        const own = `<td class="num">${esc(r.qty)}</td>`;
+        const loadTd = isLoad ? own : tot(x => x.load);
+        const offTd = isLoad ? tot(x => x.offload) : own;
+        return `<tr><td class="nw">${esc(dmy_(r.date))}</td><td class="nw">${esc(r.uid)}</td><td>${esc(r.client)}</td><td>${esc(r.item)}</td><td>${esc(r.contractor)}</td>${loadTd}${offTd}${tot(x => x.load - x.offload)}<td>${esc(r.slip)}</td></tr>`;
+      }).join('')).join('');
+      document.getElementById('slipWrap').style.display = 'none';
+    }
 
     const total = rows.reduce((t, r) => t + (Number(r.qty) || 0), 0);
     filterStatus.textContent = rows.length ? `${rows.length} record(s) | Total Qty: ${total}` : 'No records found';
@@ -2088,6 +2166,7 @@ document.getElementById('dlBtn').addEventListener('click', async ()=>{
     cacheClearAll_(); loadOrderData_();
     $e('reForm').style.display = 'none'; $e('reUid').value = ''; curUid = '';
     msg(text, 'ok');
+    donePopup(text);
   }
   $e('reSave').addEventListener('click', async ()=>{
     if(!curUid) return;
@@ -2204,7 +2283,7 @@ submitBtn.addEventListener('click', async ()=>{
         document.getElementById('uidList').innerHTML = lines.map(l => `<div>${esc(l)}</div>`).join('');
         document.getElementById('uidCopyBtn').textContent = 'Copy';
         uidModal.classList.add('show');
-      }
+      }else donePopup(`${orderItems.length} item(s) saved`);
       document.getElementById('clientName').value = '';
       document.getElementById('deliveryDate').value = '';
       document.getElementById('clientPO').value = '';
@@ -2253,11 +2332,10 @@ submitBtn.addEventListener('click', async ()=>{
       contractor = match;
     }
     if(stage === 'Offload' && pendLoaded){
-      const prow = pendRows.find(r => String(r.uid).toUpperCase() === uid && String(r.group || '').trim().toUpperCase() === contractor.toUpperCase());
-      if(!prow){
+      if(!offRows_(uid, contractor).length){
         const conEl = tr.querySelector('.rowCon');
         conEl.classList.add('bad'); conEl.focus();
-        showStatus(`Order ID ${uid}: ${contractor} has no pending offload`, 'err'); return;
+        showStatus(`Order ID ${uid}: ${contractor} has no pending offload for Slip Number ${document.getElementById('slipInput').value.trim().toUpperCase() || 'NA'}`, 'err'); return;
       }
     }
     items.push({ uid, qty, contractor, tr });
@@ -2268,11 +2346,11 @@ submitBtn.addEventListener('click', async ()=>{
     const keyOf = i => i.uid + '|' + i.contractor.toUpperCase();
     items.forEach(i => { gsum[keyOf(i)] = (gsum[keyOf(i)] || 0) + i.qty; });
     for(const i of items){
-      const prow = pendRows.find(r => String(r.uid).toUpperCase() === i.uid && String(r.group || '').trim().toUpperCase() === i.contractor.toUpperCase());
-      if(prow && gsum[keyOf(i)] > prow.pending){
+      const max = offRows_(i.uid, i.contractor).reduce((t, r) => t + (Number(r.pending) || 0), 0);
+      if(gsum[keyOf(i)] > max){
         const qEl = i.tr.querySelector('.qty');
         qEl.classList.add('bad'); qEl.focus();
-        showStatus(`Order ID ${i.uid}, ${i.contractor}: Qty ${gsum[keyOf(i)]} exceeds pending ${prow.pending}`, 'err'); return;
+        showStatus(`Order ID ${i.uid}, ${i.contractor}: Qty ${gsum[keyOf(i)]} exceeds pending ${max}`, 'err'); return;
       }
     }
   }
@@ -2300,6 +2378,7 @@ submitBtn.addEventListener('click', async ()=>{
     cacheClearAll_();
     if(slip && !result.slipSaved) showStatus('Saved without Slip Number - please deploy the latest Apps Script', 'err');
     else showStatus(`Submit Done - ${items.length} item(s) saved - ${stage}`, 'ok');
+    donePopup(statusEl.textContent);
     slipEl.value = '';
     loadPending();
     itemRows.innerHTML = '';
@@ -2335,6 +2414,10 @@ dd.className = 'dd';
 document.body.appendChild(dd);
 let ddInput = null, ddIndex = 0, ddTouched = false;
 
+function offRows_(uid, group){
+  const slip = document.getElementById('slipInput').value.trim().toUpperCase() || 'NA';
+  return pendRows.filter(r => String(r.uid).toUpperCase() === uid && String(r.group || '').trim().toUpperCase() === group.toUpperCase() && slipOf_(r) === slip);
+}
 function offloadGroupsFor_(tr){
   const uidEl = tr && tr.querySelector('.uid');
   const uid = uidEl ? uidEl.value.trim().toUpperCase() : '';
@@ -2351,10 +2434,11 @@ function groupList_(el){
   if(el && el.matches && el.matches('.rmCode')) return rawMaterialMaster.map(m => m.code);
   if(el && el.id === 'pFUid') return pendOptions.uid;
   if(el && el.id === 'pFGroup') return pendOptions.group;
+  if(el && el.id === 'pFSlip') return pendOptions.slip;
   if(el && el.id === 'byInput') return (groups.LoadOffload || []).slice().sort((a, b) => a.localeCompare(b));
   return (groups[GROUP_KEY[stageEl.value]] || []).slice().sort((a, b) => a.localeCompare(b));
 }
-function isGroupInput_(el){ return !!el && !!el.matches && el.matches('#itemRows .uid, .rowCon, #fContractor, #byInput, #pFUid, #pFGroup, #clientName, .bomIdInp, .bomClientInp, .bomStyleInp, #orderRows .oItem, .rmCode, #dUid, #reUid'); }
+function isGroupInput_(el){ return !!el && !!el.matches && el.matches('#itemRows .uid, .rowCon, #fContractor, #byInput, #pFUid, #pFGroup, #pFSlip, #clientName, .bomIdInp, .bomClientInp, .bomStyleInp, #orderRows .oItem, .rmCode, #dUid, #reUid'); }
 function closeDD(){ dd.style.display = 'none'; ddInput = null; }
 function placeDD(){
   if(!ddInput) return;
@@ -2697,7 +2781,7 @@ function enterApp_(){
     $('cpSave').disabled = true; say('Saving...', true);
     try{
       const d = await (await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'changePass', old, pass: np }) })).json();
-      if(d && d.ok === true){ say('Password changed', true); setTimeout(()=> m.classList.remove('show'), 1200); }
+      if(d && d.ok === true){ say('Password changed', true); m.classList.remove('show'); donePopup('Password changed'); }
       else say((d && d.error) || 'Password not changed - deploy the latest script');
     }catch(e){ say('Could not connect to server'); }
     finally{ $('cpSave').disabled = false; }
@@ -2799,11 +2883,33 @@ function bindUsers_(stageTabs){
       const d = await api_({ action: 'userSave', create: true, user, pass, role, tabs });
       if(!d.ok){ setMsgOn('nuMsg', d.error || 'Could not create user'); return; }
       setMsgOn('nuMsg', user + ' created', true);
+      donePopup(user + ' created');
       $('nuId').value = ''; $('nuPass').value = '';
       $('nuTabs').innerHTML = tabChecks([], $('nuRole').value === 'ADMIN');
       render_(d.users);
     }catch(e){ setMsgOn('nuMsg', 'Could not connect to server'); }
     finally{ $('nuCreate').disabled = false; }
+  });
+  $('uSaveAll').addEventListener('click', async ()=>{
+    const list = [...$('usersList').querySelectorAll('.uCard')].map(card => ({
+      user: card.dataset.id,
+      role: card.querySelector('.uRole').value,
+      tabs: [...card.querySelectorAll('.tabChecks input')].filter(i => i.checked).map(i => i.value),
+      active: card.querySelector('.uActive').checked
+    }));
+    if(!list.length) return;
+    const none = list.filter(x => x.role === 'USER' && !x.tabs.length).map(x => x.user);
+    if(none.length && !confirm(none.join(', ') + ' will have no tab access. Save?')) return;
+    $('uSaveAll').disabled = true;
+    setMsgOn('uMsg', 'Saving...', true);
+    try{
+      const d = await api_({ action: 'userSaveAll', list });
+      if(!d.ok){ setMsgOn('uMsg', d.error || 'Failed'); return; }
+      setMsgOn('uMsg', 'Done', true);
+      render_(d.users);
+      donePopup('All users saved');
+    }catch(err){ setMsgOn('uMsg', 'Could not connect to server'); }
+    finally{ $('uSaveAll').disabled = false; }
   });
   $('usersList').addEventListener('change', (e)=>{
     if(!e.target.classList.contains('uRole')) return;
@@ -2838,6 +2944,7 @@ function bindUsers_(stageTabs){
       if(!d.ok){ setMsgOn('uMsg', d.error || 'Failed'); return; }
       setMsgOn('uMsg', 'Done', true);
       render_(d.users);
+      donePopup(id + (payload.action === 'userDelete' ? ' deleted' : payload.action === 'userPass' ? ' password reset' : ' saved'));
     }catch(err){ setMsgOn('uMsg', 'Could not connect to server'); }
     finally{ btn.disabled = false; }
   });
