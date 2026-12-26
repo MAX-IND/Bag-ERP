@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Process Entry — Bag Manufacturing ERP (v84)</title>
+<title>Process Entry — Bag Manufacturing ERP (v85)</title>
 <style>
   :root{
     --accent:#163a6b;
@@ -482,7 +482,7 @@
 <div class="topbar">
   <div class="tb-left">
     <div class="appname">ERP <span style="opacity:.5">|</span> Bag Manufacturing</div>
-    <span class="badge-mod">Process Entry · v84</span>
+    <span class="badge-mod">Process Entry · v85</span>
   </div>
   <div class="tb-center">
     <div class="conn"><span class="dot" id="connDot"></span><span id="connText">Checking...</span></div>
@@ -515,8 +515,8 @@
       <button type="button" class="tab" data-stage="Finishing">Finishing</button>
       <button type="button" class="tab" data-stage="FG">FG</button>
       <button type="button" class="tab" data-stage="Dispatch">Dispatch</button>
-      <button type="button" class="tab" data-stage="Users" id="usersTabBtn" style="display:none;">&#128100; Users</button>
       <button type="button" class="tab" data-stage="Backup" style="display:none;">Data Backup</button>
+      <button type="button" class="tab" data-stage="Users" id="usersTabBtn" style="display:none;">&#128100; Users</button>
     </div>
     <div class="tabs" id="recTabs">
       <button type="button" class="tab active" data-pane="entry">Entry</button>
@@ -2538,8 +2538,16 @@ document.getElementById('refreshBtn').addEventListener('click', ()=>{
 </script>
 <script>
 (function(){
-const TAB_LIST = [['Order','Create Order'],['BOM','BOM'],['MatReq','Material Requirement'],['Cutting','Cutting'],['Loading','Loading'],['Offload','Offload'],['Finishing','Finishing'],['FG','FG'],['Dispatch','Dispatch']];
+const TAB_LIST = [['Order','Create Order'],['BOM','BOM'],['MatReq','Material Requirement'],['Cutting','Cutting'],['Loading','Loading'],['Offload','Offload'],['Finishing','Finishing'],['FG','FG'],['Dispatch','Dispatch'],['Backup','Data Backup']];
 const KEY = 'bagErpAuth';
+const DEVICE_KEY = 'bagErpDevice';
+let deviceId = '';
+function device_(){
+  try{ deviceId = localStorage.getItem(DEVICE_KEY) || deviceId; }catch(e){}
+  if(!deviceId) deviceId = Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+  try{ localStorage.setItem(DEVICE_KEY, deviceId); }catch(e){}
+  return deviceId;
+}
 const $ = id => document.getElementById(id);
 const Auth = { token: '', user: null, expiredFlag: false, mode: 'login' };
 Auth.can = tab => !!Auth.user && (Auth.user.role === 'ADMIN' || Auth.user.tabs.indexOf(tab) >= 0);
@@ -2621,7 +2629,7 @@ $('authForm').addEventListener('submit', async (e)=>{
   setMsg_('Please wait...', true);
   try{
     const remember = $('rememberChk').checked;
-    const res = await _fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: Auth.mode === 'setup' ? 'setupAdmin' : 'login', user, pass, remember }) });
+    const res = await _fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: Auth.mode === 'setup' ? 'setupAdmin' : 'login', user, pass, remember, device: device_() }) });
     const d = await res.json();
     if(!d.ok){
       if(Auth.mode === 'setup' && /already/.test(d.error || '')) showAuth_('login', d.error);
@@ -2650,7 +2658,7 @@ function enterApp_(){
   const stageTabs = $('stageTabs');
   stageTabs.querySelectorAll('.tab').forEach(b => {
     const s = b.dataset.stage;
-    b.style.display = (s === 'Users' || s === 'Backup') ? (u.role === 'ADMIN' ? '' : 'none') : (Auth.can(s) ? '' : 'none');
+    b.style.display = s === 'Users' ? (u.role === 'ADMIN' ? '' : 'none') : (Auth.can(s) ? '' : 'none');
     b.classList.remove('active');
   });
   const first = TAB_LIST.map(t => t[0]).find(t => Auth.can(t));
@@ -2695,7 +2703,16 @@ function enterApp_(){
     finally{ $('cpSave').disabled = false; }
   });
 })();
-$('logoutBtn').addEventListener('click', ()=>{
+$('logoutBtn').addEventListener('click', async ()=>{
+  $('logoutBtn').disabled = true;
+  try{
+    const d = await (await _fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'logout', token: Auth.token }) })).json();
+    if(!d || d.ok !== true) throw new Error();
+  }catch(e){
+    $('logoutBtn').disabled = false;
+    alert('Could not logout - check internet and try again');
+    return;
+  }
   clearAuth_();
   try{ sessionStorage.clear(); }catch(e){}
   location.reload();
