@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Process Entry — OPTIMA Bag Manufacturing ERP</title>
+<title>Process Entry — Bag Manufacturing ERP (v84)</title>
 <style>
   :root{
     --accent:#163a6b;
@@ -35,7 +35,6 @@
     line-height:1.45;
   }
 
-  /* Topbar with Centered Connected + Refresh */
   .topbar{
     background:linear-gradient(90deg, var(--headbg) 0%, var(--accent) 100%);
     color:#fff;
@@ -94,7 +93,6 @@
   }
   .tbBtn:hover{background:rgba(255,255,255,.24);border-color:#fff;}
 
-  /* Layout */
   .wrap{width:100%;max-width:none;margin:0;padding:16px 20px;}
   .card{
     background:var(--card);
@@ -137,7 +135,6 @@
     justify-content:space-between;
   }
 
-  /* Form controls */
   .form-grid{display:flex;gap:14px;flex-wrap:wrap;}
   label{
     display:block;
@@ -168,6 +165,32 @@
   input.bad{border-color:var(--danger) !important;background:var(--danger-soft);}
   input.bad:focus{box-shadow:0 0 0 3px rgba(220,38,38,.18);}
 
+  .priceRemarkWrap{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .bomRemark{
+    font-size:12px;
+    font-weight:600;
+    padding:6px 10px;
+    border-radius:var(--radius);
+    display:none;
+  }
+  .bomRemark.found{
+    display:inline-block;
+    color:var(--ok);
+    background:var(--ok-soft);
+    border:1px solid #bbf7d0;
+  }
+  .bomRemark.missing{
+    display:inline-block;
+    color:var(--danger);
+    background:var(--danger-soft);
+    border:1px solid #fecaca;
+  }
+
   .dateWrap{display:flex;gap:5px;align-items:stretch;}
   .cal{
     position:relative;
@@ -184,7 +207,6 @@
   .cal:hover{background:#e2e8f0;}
   .cal input[type=date]{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;}
 
-  /* Dropdown */
   .dd{
     position:fixed;
     display:none;
@@ -201,7 +223,6 @@
   .dd div:last-child{border-bottom:none;}
   .dd div.sel{background:var(--accent2);color:#fff;}
 
-  /* Tabs */
   .tabs{display:flex;flex-wrap:wrap;gap:7px;}
   .tab{
     padding:8px 15px;
@@ -224,7 +245,6 @@
   #recTabs{margin-top:12px;padding-top:12px;border-top:1px solid var(--border-subtle);}
   #recTabs .tab{padding:6px 14px;font-size:12px;}
 
-  /* Modal */
   .modalOverlay{
     display:none;position:fixed;inset:0;
     background:rgba(15,23,42,.55);
@@ -237,7 +257,7 @@
     background:var(--card);
     border-radius:10px;
     padding:24px;
-    max-width:380px;
+    max-width:440px;
     width:100%;
     text-align:center;
     box-shadow:var(--shadow-lg);
@@ -245,7 +265,7 @@
   }
   .modalTitle{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;}
   .modalUids{
-    font-size:15px;font-weight:700;color:var(--accent);
+    font-size:14px;font-weight:700;color:var(--accent);
     background:var(--accent-soft);border:1px solid #bfdbfe;border-radius:var(--radius);
     padding:12px;margin-bottom:18px;word-break:break-all;max-height:50vh;overflow-y:auto;
   }
@@ -253,7 +273,6 @@
   .modalUids{user-select:text;-webkit-user-select:text;text-align:left;}
   .modalUids div{padding:3px 0;}
 
-  /* Number inputs */
   input[type=number]{-moz-appearance:textfield;appearance:textfield;}
   input[type=number]::-webkit-outer-spin-button,
   input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
@@ -263,10 +282,15 @@
   td input.uid{width:135px;min-width:0;}
   td input.qty,td input.oQty{width:84px;min-width:0;text-align:right;}
   td input.oPrice{width:100px;min-width:0;text-align:right;}
-  input.oItem,#clientName,#clientPO{text-transform:uppercase;}
+  td input.rmCode{width:200px;min-width:0;text-transform:uppercase;font-weight:600;}
+  td input.rmName{min-width:190px;}
+  td input.rmUnit{width:90px;min-width:0;}
+  td input.rmQty,td input.rmRate{width:95px;min-width:0;text-align:right;}
+  input.oItem,input.bomIdInp,input.bomClientInp,input.bomStyleInp,#clientName,#clientPO{text-transform:uppercase;}
+  td input.bomIdInp{width:200px;min-width:0;font-weight:600;}
+  td input.bomClientInp,td input.bomStyleInp{min-width:170px;}
   td input.rowCon{min-width:145px;}
 
-  /* Tables */
   .table-scroll{
     overflow-x:auto;
     border:1px solid var(--border);
@@ -297,7 +321,6 @@
   }
   .rmBtn:hover{background:var(--danger-soft);color:var(--danger);}
 
-  /* Buttons & status */
   .actions-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
   .btn{
     padding:9px 20px;
@@ -328,7 +351,6 @@
   #status.ok{color:var(--ok);font-weight:600;background:var(--ok-soft);padding:7px 11px;border-radius:var(--radius);border:1px solid #bbf7d0;}
   #status.err{color:var(--danger);font-weight:600;background:var(--danger-soft);padding:7px 11px;border-radius:var(--radius);border:1px solid #fecaca;}
 
-  /* Dark mode */
   @media (prefers-color-scheme: dark){
     :root{
       --bg:#0b0f17;
@@ -350,9 +372,10 @@
     .cal:hover{background:#1e293b;}
     #status.ok{border-color:rgba(74,222,128,.25);}
     #status.err{border-color:rgba(248,113,113,.25);}
+    .bomRemark.found{border-color:rgba(74,222,128,.25);}
+    .bomRemark.missing{border-color:rgba(248,113,113,.25);}
   }
 
-  /* Mobile optimization */
   #filterCard .table-scroll{overflow-x:hidden;}
   #filterCard table{table-layout:auto;}
   #filterCard th{white-space:normal;text-align:center;vertical-align:middle;padding:7px 4px;font-size:11px;line-height:1.25;}
@@ -389,7 +412,25 @@
   .dlChk:has(input:checked){border-color:var(--accent2);background:var(--accent-soft);color:var(--accent2);}
   body.view-list .entryCard{display:none !important;}
   body:not(.view-list) #filterCard{display:none;}
-  /* ---- Login / Users ---- */
+  body.view-bom .entryCard,
+  body.view-bom #filterCard,
+  body.view-bom #recTabs,
+  body.view-bom #usersView,
+  body.view-matreq .entryCard,
+  body.view-matreq #filterCard,
+  body.view-matreq #recTabs,
+  body.view-matreq #usersView,
+  body.view-backup .entryCard,
+  body.view-backup #filterCard,
+  body.view-backup #recTabs,
+  body.view-backup #usersView{display:none !important;}
+  #backupCard{display:none;}
+  body.view-backup #backupCard{display:block;}
+  #matReqCard{display:none;}
+  body.view-matreq #matReqCard{display:block;}
+  #bomTabCard{display:none;}
+  body.view-bom #bomTabCard{display:block;}
+
   #authOverlay{position:fixed;inset:0;z-index:5000;background:var(--bg);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto;}
   #authOverlay.show{display:flex;}
   #authOverlay.loading #authForm{display:none;}
@@ -417,7 +458,7 @@
   body.no-access .wrap > #noAccess{display:block !important;}
   #usersView{display:none;}
   body.view-users #usersView{display:block;}
-  body.view-users .entryCard,body.view-users #pendingCard,body.view-users #recordsPane,body.view-users #excelPane,body.view-users #revisePane,body.view-users #filterCard,body.view-users #recTabs{display:none !important;}
+  body.view-users .entryCard,body.view-users #pendingCard,body.view-users #recordsPane,body.view-users #excelPane,body.view-users #revisePane,body.view-users #filterCard,body.view-users #recTabs,body.view-users #bomTabCard{display:none !important;}
   .uCard{border:1px solid var(--border-subtle);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;background:var(--card);}
   .uHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
   .uName{font-weight:800;font-size:14px;color:var(--accent);}
@@ -441,7 +482,7 @@
 <div class="topbar">
   <div class="tb-left">
     <div class="appname">ERP <span style="opacity:.5">|</span> Bag Manufacturing</div>
-    <span class="badge-mod">Process Entry</span>
+    <span class="badge-mod">Process Entry · v84</span>
   </div>
   <div class="tb-center">
     <div class="conn"><span class="dot" id="connDot"></span><span id="connText">Checking...</span></div>
@@ -458,7 +499,7 @@
   <div class="card header-card">
     <div>
       <h1>Process Entry</h1>
-      <p class="sub">Select a stage tab, enter details, or paste rows directly from Excel</p>
+      <p class="sub">Select a stage tab, enter details, manage BOM in the BOM tab, or paste rows from Excel</p>
     </div>
     <div class="stage-pill" id="activeStageBadge">Stage: Create Order</div>
   </div>
@@ -466,6 +507,8 @@
   <div class="card">
     <div class="tabs" id="stageTabs">
       <button type="button" class="tab active" data-stage="Order">Create Order</button>
+      <button type="button" class="tab" data-stage="BOM">BOM</button>
+      <button type="button" class="tab" data-stage="MatReq">Material Requirement</button>
       <button type="button" class="tab" data-stage="Cutting">Cutting</button>
       <button type="button" class="tab" data-stage="Loading">Loading</button>
       <button type="button" class="tab" data-stage="Offload">Offload</button>
@@ -473,6 +516,7 @@
       <button type="button" class="tab" data-stage="FG">FG</button>
       <button type="button" class="tab" data-stage="Dispatch">Dispatch</button>
       <button type="button" class="tab" data-stage="Users" id="usersTabBtn" style="display:none;">&#128100; Users</button>
+      <button type="button" class="tab" data-stage="Backup" style="display:none;">Data Backup</button>
     </div>
     <div class="tabs" id="recTabs">
       <button type="button" class="tab active" data-pane="entry">Entry</button>
@@ -517,6 +561,108 @@
     </div>
   </div>
 
+  <div class="card" id="backupCard">
+    <h2>Data Backup</h2>
+    <p class="sub">Closed orders (Order to Dispatch) are moved to another Google Sheet and removed from this ERP.</p>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;margin:12px 0;">
+      <label class="dlChk"><input type="checkbox" id="bkErp" checked> ORDER CLOSING BY ERP</label>
+      <label class="dlChk"><input type="checkbox" id="bkStatus" checked> ORDER VS DISPATCH STATUS</label>
+    </div>
+    <label>Backup Google Sheet Link *</label>
+    <input type="text" id="bkLink" placeholder="https://docs.google.com/spreadsheets/d/..." autocomplete="off">
+    <div class="actions-bar" style="margin-top:14px;">
+      <button type="button" class="btn" id="bkBtn">Cut &amp; Backup</button>
+    </div>
+    <div id="bkStatusText" style="font-size:12.5px;margin-top:10px;color:var(--muted);white-space:pre-line;"></div>
+  </div>
+
+  <div class="card" id="matReqCard">
+    <h2>Material Requirement</h2>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <div style="width:220px;"><label>BOM ID *</label><input type="text" class="bomIdInp" id="mrBomId" placeholder="Select BOM ID" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+      <div style="width:140px;"><label>Qty *</label><input type="number" id="mrQty" placeholder="0" min="1"></div>
+    </div>
+    <div id="mrInfo" style="font-size:12.5px;margin:10px 0;color:var(--muted);min-height:18px;"></div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Item Code</th><th>Description</th><th>Unit</th><th>Qty Per Bag</th><th>Required Qty</th></tr></thead>
+        <tbody id="mrRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Dedicated BOM Tab Card (HTML BOM & HTML COSTING) -->
+  <div class="card" id="bomTabCard">
+    <div style="display:flex;gap:8px;margin-bottom:16px;">
+      <button type="button" class="btn" id="bomCreateTab">Create BOM</button>
+      <button type="button" class="btn secondary" id="bomMapTab">BOM Mapping</button>
+    </div>
+
+    <div id="bomCreatePage">
+      <h2>Create BOM (HTML BOM)</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Client Name *</th><th>Style Name *</th></tr></thead>
+          <tbody><tr>
+            <td><input type="text" id="newBomClient" class="bomClientInp" placeholder="Client Name" autocomplete="off" spellcheck="false"></td>
+            <td><input type="text" id="newBomStyle" class="bomStyleInp" placeholder="Style Name" autocomplete="off" spellcheck="false"></td>
+          </tr></tbody>
+        </table>
+      </div>
+      <div class="actions-bar" style="margin-top:18px;">
+        <button type="button" class="btn" id="createBomBtn">Create BOM</button>
+      </div>
+      <div id="createBomStatus" style="font-size:12.5px;margin-top:10px;color:var(--muted);min-height:18px;"></div>
+    </div>
+
+    <div id="bomMapPage" style="display:none;">
+    <h2>BOM Mapping (HTML BOM &amp; HTML COSTING)</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>BOM ID *</th>
+            <th>Client Name</th>
+            <th>Style Name</th>
+            <th>BOM Status</th>
+            <th style="width:42px;"></th>
+          </tr>
+        </thead>
+        <tbody id="bomStyleRows"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;">
+      <button type="button" class="btn secondary" id="addBomStyleBtn">+ Add BOM Row</button>
+    </div>
+
+    <h2 style="margin-top:20px;">BOM Raw Material Mapping (Lookup from HTML Master)</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Row Code (Item Code)</th>
+            <th>Row Name (Description)</th>
+            <th>Store Unit</th>
+            <th>Qty Per Bag *</th>
+            <th>Rate Per Unit</th>
+            <th style="width:42px;"></th>
+          </tr>
+        </thead>
+        <tbody id="bomTabMaterialRows"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;">
+      <button type="button" class="btn secondary" id="addBomTabMatBtn">+ Add Raw Material</button>
+    </div>
+
+    <div class="actions-bar" style="margin-top:18px;">
+      <button type="button" class="btn" id="saveBomBtn">Save BOM &amp; Materials</button>
+      <button type="button" class="btn secondary" id="editBomBtn" style="display:none;">Edit BOM</button>
+    </div>
+    <div id="bomStatus" style="font-size:12.5px;margin-top:10px;color:var(--muted);min-height:18px;"></div>
+    </div>
+  </div>
+
   <div class="card entryCard">
     <div class="form-grid">
       <div style="flex:1;min-width:180px;" id="dateBox">
@@ -529,6 +675,10 @@
       <div style="flex:0 0 200px;min-width:180px;display:none;" id="byBox">
         <label id="byLabel">Loading By *</label>
         <input type="text" id="byInput" placeholder="Select" autocomplete="off">
+      </div>
+      <div style="flex:0 0 165px;min-width:150px;display:none;" id="slipBox">
+        <label>Slip Number</label>
+        <input type="text" id="slipInput" placeholder="Slip Number" autocomplete="off" style="text-transform:uppercase;">
       </div>
       <div style="flex:1;min-width:180px;" id="deliveryBox">
         <label>Committed Delivery Date</label>
@@ -549,11 +699,11 @@
   </div>
 
   <div class="card entryCard" id="orderCard">
-    <h2>Order Items</h2>
+    <h2>Order Items (HTML BOM Lookup &amp; Auto-Create)</h2>
     <div class="table-scroll">
       <table>
         <thead>
-          <tr><th>Style Name</th><th>Qty</th><th>Price Per Pcs</th><th style="width:42px;"></th></tr>
+          <tr><th>Style Name</th><th>Qty</th><th>Price Per Pcs &amp; BOM Remark</th><th style="width:42px;"></th></tr>
         </thead>
         <tbody id="orderRows"></tbody>
       </table>
@@ -633,6 +783,10 @@
           <label>Thekedar</label>
           <input type="text" id="fContractor" placeholder="All">
         </div>
+        <div style="flex:1;min-width:150px;display:none;" id="fSlipBox">
+          <label>Slip Number</label>
+          <input type="text" id="fSlip" placeholder="All" autocomplete="off" style="text-transform:uppercase;">
+        </div>
         <div>
           <button type="button" class="btn" id="filterBtn">Filter</button>
         </div>
@@ -643,6 +797,15 @@
           <thead id="filterHead"></thead>
           <tbody id="filterBody"></tbody>
         </table>
+      </div>
+      <div id="slipWrap" style="display:none;margin-top:16px;">
+        <label>Slip Summary</label>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Slip Number</th><th>Order ID</th><th>Loading Qty</th><th>Offload Qty</th><th>Pending Qty</th></tr></thead>
+            <tbody id="slipBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -759,7 +922,7 @@
 
 <div class="modalOverlay" id="uidModal">
   <div class="modalBox">
-    <div class="modalTitle">Generated Order IDs</div>
+    <div class="modalTitle">Generated Order IDs &amp; BOM Numbers</div>
     <div class="modalUids" id="uidList"></div>
     <button type="button" class="btn secondary" id="uidCopyBtn" style="margin-bottom:8px;">Copy</button>
     <button type="button" class="btn" id="uidOkBtn">OK</button>
@@ -770,7 +933,6 @@
 <script>
 window.__startApp = function(){
 
-// Fast short-term cache in sessionStorage (cleared on Refresh)
 const CACHE_TTL_MS = 60 * 1000;
 function cacheGet_(key){
   try{
@@ -813,6 +975,14 @@ const activeStageBadge = document.getElementById('activeStageBadge');
 function showStatus(msg, cls){
   statusEl.textContent = msg;
   statusEl.className = cls || '';
+}
+
+function showBomStatus(msg, cls){
+  const el = document.getElementById('bomStatus');
+  if(!el) return;
+  el.textContent = msg;
+  el.className = cls || '';
+  el.style.color = cls === 'err' ? 'var(--danger)' : cls === 'ok' ? 'var(--ok)' : 'var(--muted)';
 }
 
 let pending = new Map();
@@ -914,24 +1084,55 @@ function addRow(){
 }
 
 const orderRows = document.getElementById('orderRows');
+const bomStyleRows = document.getElementById('bomStyleRows');
+const bomTabMaterialRows = document.getElementById('bomTabMaterialRows');
 const orderCard = document.getElementById('orderCard');
 const processCard = document.getElementById('processCard');
 const clientBox = document.getElementById('clientBox');
 const uidModal = document.getElementById('uidModal');
 
-// Style Name: CAPITAL, aur har space ki jagah _  (GIOIA CREME -> GIOIA_CREME)
 function styleName_(v){ return String(v).trim().toUpperCase().replace(/\s+/g, '_'); }
+function bomIdKey_(v){ return String(v == null ? '' : v).trim().toUpperCase(); }
 
-function addOrderRow(){
+let orderData = { clients: [], styles: {}, all: [], ids: [], boms: {}, bomRecords: [] };
+let rawMaterialMaster = [];
+let rawMaterialMap = {};
+
+function applyMastersData_(data){
+  if(!data) return;
+  if(data.groups) groups = data.groups;
+  if(Array.isArray(data.rawMaterials)){
+    rawMaterialMaster = data.rawMaterials;
+    rawMaterialMap = {};
+    rawMaterialMaster.forEach(m => {
+      if(m && m.code) rawMaterialMap[String(m.code).toUpperCase()] = m;
+    });
+  }
+}
+
+function applyRawMaterialToRow_(tr, codeVal){
+  if(!tr) return;
+  const code = String(codeVal || '').trim().toUpperCase();
+  const item = rawMaterialMap[code];
+  if(!item) return;
+  const nameEl = tr.querySelector('.rmName');
+  const unitEl = tr.querySelector('.rmUnit');
+  if(nameEl && !nameEl.value.trim() && item.name) nameEl.value = item.name;
+  if(unitEl && !unitEl.value.trim() && item.unit) unitEl.value = item.unit;
+}
+
+function addBomTabMaterialRow(){
   const tr = document.createElement('tr');
   tr.innerHTML = `
-    <td><input type="text" class="oItem" placeholder="Style Name" autocapitalize="characters" autocomplete="off" spellcheck="false"></td>
-    <td><input type="number" class="oQty" placeholder="0" min="1"></td>
-    <td><input type="number" class="oPrice" placeholder="0" min="0" step="any"></td>
+    <td><input type="text" class="rmCode" placeholder="Item Code (HTML Master)" autocapitalize="characters" autocomplete="off" spellcheck="false"></td>
+    <td><input type="text" class="rmName" placeholder="Row Name / Description" autocomplete="off"></td>
+    <td><input type="text" class="rmUnit" placeholder="Unit" autocomplete="off"></td>
+    <td><input type="number" class="rmQty" placeholder="0" min="0" step="any"></td>
+    <td><input type="number" class="rmRate" placeholder="0" min="0" step="any"></td>
     <td><button type="button" class="rmBtn" title="Remove row">&times;</button></td>
   `;
-  tr.querySelector('.oItem').addEventListener('change', (e)=>{ e.target.value = styleName_(e.target.value); });
-  tr.querySelector('.oItem').addEventListener('input', (e)=>{
+  const codeEl = tr.querySelector('.rmCode');
+  codeEl.addEventListener('input', (e)=>{
     const el = e.target;
     const up = el.value.toUpperCase();
     if(up !== el.value){
@@ -939,6 +1140,511 @@ function addOrderRow(){
       el.value = up;
       try{ el.setSelectionRange(pos, pos); }catch(x){}
     }
+    applyRawMaterialToRow_(tr, el.value);
+  });
+  codeEl.addEventListener('change', (e)=>{
+    e.target.value = e.target.value.trim().toUpperCase();
+    applyRawMaterialToRow_(tr, e.target.value);
+  });
+  tr.querySelector('.rmBtn').addEventListener('click', ()=>{
+    if(bomTabMaterialRows.children.length > 1) tr.remove();
+  });
+  bomTabMaterialRows.appendChild(tr);
+}
+document.getElementById('addBomTabMatBtn').addEventListener('click', addBomTabMaterialRow);
+addBomTabMaterialRow();
+
+function findBomMappingForRow_(bomIdVal, clientVal, styleVal){
+  const bId = bomIdKey_(bomIdVal);
+  const cl = String(clientVal || '').trim().toUpperCase();
+  const st = styleName_(styleVal);
+  // Map status sirf HTML COSTING se
+  const recs = (orderData.bomRecords || []).filter(r => r.source === 'HTML COSTING' && bomIdKey_(r.bomId));
+
+  if(bId){
+    const byId = recs.filter(r => bomIdKey_(r.bomId) === bId);
+    if(byId.length){
+      const exact = byId.find(r => (!cl || String(r.client || '').trim().toUpperCase() === cl) && (!st || styleName_(r.style) === st));
+      const picked = exact || byId[0];
+      return {
+        mapped: true,
+        bomId: bomIdKey_(picked.bomId),
+        client: String(picked.client || '').trim().toUpperCase(),
+        style: styleName_(picked.style)
+      };
+    }
+    return { mapped: false, bomId: bId, client: cl, style: st };
+  }
+
+  if(st){
+    const byStyle = recs.filter(r => styleName_(r.style) === st && (!cl || String(r.client || '').trim().toUpperCase() === cl));
+    const anyStyle = byStyle.length ? byStyle : recs.filter(r => styleName_(r.style) === st);
+    if(anyStyle.length && bomIdKey_(anyStyle[0].bomId)){
+      const picked = anyStyle[0];
+      return {
+        mapped: true,
+        bomId: bomIdKey_(picked.bomId),
+        client: String(picked.client || '').trim().toUpperCase(),
+        style: styleName_(picked.style)
+      };
+    }
+  }
+
+  return { mapped: false, bomId: '', client: cl, style: st };
+}
+
+function updateBomStyleStatusRow_(tr, syncFields){
+  if(!tr) return;
+  const bomInp = tr.querySelector('.bomIdInp');
+  const clInp = tr.querySelector('.bomClientInp');
+  const stInp = tr.querySelector('.bomStyleInp');
+  const badge = tr.querySelector('.bomRemark');
+  if(!bomInp || !clInp || !stInp || !badge) return;
+
+  const bId = bomIdKey_(bomInp.value);
+  const cl = clInp.value.trim().toUpperCase();
+  const st = styleName_(stInp.value);
+
+  if(!bId && !cl && !st){
+    badge.textContent = '';
+    badge.className = 'bomRemark';
+    return;
+  }
+
+  const info = findBomMappingForRow_(bId, cl, st);
+  // map nahi hai to bhi BOM ID se client / style HTML BOM se bhar jaye
+  if(syncFields && !info.mapped && bId){
+    const r = (orderData.bomRecords || []).find(x => bomIdKey_(x.bomId) === bId);
+    if(r){
+      if(!cl && r.client) clInp.value = String(r.client).trim().toUpperCase();
+      if(!st && r.style) stInp.value = styleName_(r.style);
+    }
+  }
+  if(syncFields && info.mapped){
+    if(!bId && info.bomId) bomInp.value = info.bomId;
+    if(!cl && info.client) clInp.value = info.client;
+    if(!st && info.style) stInp.value = info.style;
+  }
+
+  if(info.mapped){
+    const details = [info.bomId, info.client, info.style].filter(Boolean).join(' | ');
+    badge.textContent = details ? `Map (${details})` : 'Map';
+    badge.className = 'bomRemark found';
+  }else{
+    const known = bId && bomIdsFor_().includes(bId);
+    // type karte waqt adhoori ID par "not found" na dikhe
+    const show = known || (bId && (syncFields || document.activeElement !== bomInp));
+    badge.textContent = show ? (known ? 'Not Mapped' : 'BOM ID not found') : '';
+    badge.className = show ? 'bomRemark missing' : 'bomRemark';
+  }
+}
+
+function addBomStyleRow(){
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" class="bomIdInp" placeholder="BOM ID (e.g. BOM-000001)" autocapitalize="characters" autocomplete="off" spellcheck="false"></td>
+    <td><input type="text" class="bomClientInp" placeholder="Client Name" autocapitalize="characters" autocomplete="off" spellcheck="false"></td>
+    <td><input type="text" class="bomStyleInp" placeholder="Style Name" autocapitalize="characters" autocomplete="off" spellcheck="false"></td>
+    <td><span class="bomRemark"></span></td>
+    <td><button type="button" class="rmBtn" title="Remove row">&times;</button></td>
+  `;
+  const bomInp = tr.querySelector('.bomIdInp');
+  const clInp = tr.querySelector('.bomClientInp');
+  const stInp = tr.querySelector('.bomStyleInp');
+
+  [bomInp, clInp, stInp].forEach(inp => {
+    inp.addEventListener('input', (e)=>{
+      const el = e.target;
+      const up = el.value.toUpperCase();
+      if(up !== el.value){
+        const pos = el.selectionStart;
+        el.value = up;
+        try{ el.setSelectionRange(pos, pos); }catch(x){}
+      }
+      updateBomStyleStatusRow_(tr, false);
+    });
+    inp.addEventListener('change', ()=>{
+      clInp.value = clInp.value.trim().toUpperCase();
+      stInp.value = styleName_(stInp.value);
+      bomInp.value = bomIdKey_(bomInp.value);
+      updateBomStyleStatusRow_(tr, true);
+    });
+  });
+
+  const autoLoad = ()=> loadBomDetails_(tr);
+  bomInp.addEventListener('change', autoLoad);
+  bomInp.addEventListener('input', ()=>{ if(bomIdsFor_().includes(bomIdKey_(bomInp.value))) autoLoad(); });
+
+  tr.querySelector('.rmBtn').addEventListener('click', ()=>{
+    if(bomStyleRows.children.length > 1) tr.remove();
+  });
+  bomStyleRows.appendChild(tr);
+}
+document.getElementById('addBomStyleBtn').addEventListener('click', addBomStyleRow);
+addBomStyleRow();
+
+let bomMatsAuto = false; // material table BOM ID se bhari hai
+let bomLoadSeq = 0;
+
+function setBomMaterials_(list){
+  bomTabMaterialRows.innerHTML = '';
+  (list.length ? list : [{}]).forEach(m => {
+    addBomTabMaterialRow();
+    const tr = bomTabMaterialRows.lastElementChild;
+    [['.rmCode', m.rowCode], ['.rmName', m.rowName], ['.rmUnit', m.storeUnit], ['.rmQty', m.qtyPerBag], ['.rmRate', m.ratePerUnit]]
+      .forEach(([sel, v]) => { tr.querySelector(sel).value = v == null ? '' : v; });
+  });
+  bomMatsAuto = list.length > 0;
+}
+
+// Mapped BOM lock rehti hai, Edit BOM dabane par material badal sakte hain
+function setBomLock_(locked){
+  document.querySelectorAll('#bomTabMaterialRows input, #bomTabMaterialRows button, #bomStyleRows .bomClientInp, #bomStyleRows .bomStyleInp, #addBomTabMatBtn, #addBomStyleBtn, #saveBomBtn')
+    .forEach(el => { el.disabled = locked; });
+  document.getElementById('editBomBtn').style.display = locked ? '' : 'none';
+}
+document.getElementById('editBomBtn').addEventListener('click', ()=>{
+  setBomLock_(false);
+  // Client / Style BOM ki pehchaan hai, edit sirf material ka
+  bomStyleRows.querySelectorAll('.bomClientInp, .bomStyleInp').forEach(el => { el.disabled = true; });
+  document.getElementById('addBomStyleBtn').disabled = true;
+  // item code badle to naam / unit bhi badle
+  bomTabMaterialRows.querySelectorAll('.rmCode').forEach(el => el.addEventListener('change', ()=>{
+    const item = rawMaterialMap[el.value.trim().toUpperCase()];
+    if(!item) return;
+    el.closest('tr').querySelector('.rmName').value = item.name || '';
+    el.closest('tr').querySelector('.rmUnit').value = item.unit || '';
+  }));
+});
+
+// BOM ID dalte hi client, style aur raw material bhar do
+async function loadBomDetails_(tr){
+  const inp = tr.querySelector('.bomIdInp');
+  const id = bomIdKey_(inp.value);
+  if(tr.dataset.loaded === id) return;
+  tr.dataset.loaded = id;
+  const seq = ++bomLoadSeq;
+  setBomLock_(false);
+  if(bomMatsAuto) setBomMaterials_([]);
+  const rec = (orderData.bomRecords || []).find(r => bomIdKey_(r.bomId) === id);
+  if(!rec){ showBomStatus(id ? 'BOM ID not found: ' + id : '', 'err'); return; }
+  const clInp = tr.querySelector('.bomClientInp');
+  const stInp = tr.querySelector('.bomStyleInp');
+  clInp.value = String(rec.client || '').toUpperCase();
+  stInp.value = styleName_(rec.style || '');
+  updateBomStyleStatusRow_(tr, false);
+  showBomStatus('Loading ' + id + '...', '');
+  try{
+
+    const d = await (await fetch(SCRIPT_URL + '?action=bomget&bomId=' + encodeURIComponent(id))).json();
+    if(seq !== bomLoadSeq || bomIdKey_(inp.value) !== id) return;
+    if(!d || !Array.isArray(d.materials)) throw new Error((d && d.error) || 'Please deploy the latest Apps Script');
+    if(d.client) clInp.value = d.client;
+    if(d.style) stInp.value = d.style;
+    if(d.materials.length){ setBomMaterials_(d.materials); setBomLock_(true); }
+    updateBomStyleStatusRow_(tr, false);
+    showBomStatus('', '');
+  }catch(e){
+    delete tr.dataset.loaded;
+    showBomStatus('Could not load BOM: ' + e.message, 'err');
+  }
+}
+
+function showBomPage_(create){
+  document.getElementById('bomCreatePage').style.display = create ? '' : 'none';
+  document.getElementById('bomMapPage').style.display = create ? 'none' : '';
+  document.getElementById('bomCreateTab').className = create ? 'btn' : 'btn secondary';
+  document.getElementById('bomMapTab').className = create ? 'btn secondary' : 'btn';
+}
+document.getElementById('bomCreateTab').addEventListener('click', ()=> showBomPage_(true));
+document.getElementById('bomMapTab').addEventListener('click', ()=> showBomPage_(false));
+
+document.getElementById('createBomBtn').addEventListener('click', async ()=>{
+  const clEl = document.getElementById('newBomClient');
+  const stEl = document.getElementById('newBomStyle');
+  const statusEl = document.getElementById('createBomStatus');
+  const show = (t, color)=>{ statusEl.textContent = t; statusEl.style.color = color || 'var(--muted)'; };
+  const clientName = clEl.value.trim().toUpperCase();
+  const styleName = styleName_(stEl.value);
+  if(!clientName || !styleName){ show('Client Name and Style Name are required', '#f87171'); return; }
+  const btn = document.getElementById('createBomBtn');
+  btn.disabled = true;
+  show('Creating...');
+  try{
+    const d = await (await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'createBom', clientName, styleName }) })).json();
+    if(!d || d.ok !== true || !d.bomId){ show((d && d.error) || 'Could not create BOM', '#f87171'); return; }
+    show('BOM created: ' + d.bomId, '#4ade80');
+    clEl.value = '';
+    stEl.value = '';
+    cacheClearAll_();
+    await loadOrderData_();
+  }catch(e){
+    show('Could not create - check connection', '#f87171');
+  }finally{
+    btn.disabled = false;
+  }
+});
+
+document.getElementById('saveBomBtn').addEventListener('click', async ()=>{
+  const rowsData = [];
+  const styles = [];
+  let primaryClient = '';
+
+  for(const tr of bomStyleRows.querySelectorAll('tr')){
+    const bomId = bomIdKey_(tr.querySelector('.bomIdInp').value);
+    const client = tr.querySelector('.bomClientInp').value.trim().toUpperCase();
+    const style = styleName_(tr.querySelector('.bomStyleInp').value);
+    if(!bomId && !client && !style) continue;
+    if(!bomId){
+      tr.querySelector('.bomIdInp').classList.add('bad');
+      tr.querySelector('.bomIdInp').focus();
+      showBomStatus('BOM ID is required for every BOM row', 'err');
+      return;
+    }
+    if(!primaryClient && client) primaryClient = client;
+    if(style && !styles.includes(style)) styles.push(style);
+    rowsData.push({ bomId, clientName: client, styleName: style });
+  }
+
+  if(!rowsData.length){
+    showBomStatus('Enter BOM ID (and Style / Client) in at least one row', 'err');
+    return;
+  }
+
+  const rawMaterials = [];
+  for(const tr of bomTabMaterialRows.querySelectorAll('tr')){
+    const rowCode = tr.querySelector('.rmCode').value.trim().toUpperCase();
+    const rowName = tr.querySelector('.rmName').value.trim();
+    const storeUnit = tr.querySelector('.rmUnit').value.trim();
+    const qtyRaw = tr.querySelector('.rmQty').value.trim();
+    const rateRaw = tr.querySelector('.rmRate').value.trim();
+    if(!rowCode && !rowName && !qtyRaw && !rateRaw) continue;
+    const qtyPerBag = Number(qtyRaw);
+    if(!(qtyPerBag > 0)){
+      tr.querySelector('.rmQty').classList.add('bad');
+      tr.querySelector('.rmQty').focus();
+      showBomStatus('Qty Per Bag must be greater than 0', 'err');
+      return;
+    }
+    if(rateRaw !== '' && !(Number(rateRaw) >= 0)){
+      tr.querySelector('.rmRate').classList.add('bad');
+      tr.querySelector('.rmRate').focus();
+      showBomStatus('Invalid Rate Per Unit', 'err');
+      return;
+    }
+    rawMaterials.push({
+      rowCode,
+      rowName,
+      storeUnit,
+      qtyPerBag,
+      ratePerUnit: rateRaw === '' ? '' : Number(rateRaw)
+    });
+  }
+
+  if(!rawMaterials.length){
+    showBomStatus('Add at least one Raw Material with Qty Per Bag > 0', 'err');
+    return;
+  }
+
+  const idsNow = [...new Set(rowsData.map(r => r.bomId))];
+  if(idsNow.length > 1 && (orderData.bomRecords || []).some(r => r.source === 'HTML COSTING' && idsNow.includes(bomIdKey_(r.bomId)))){
+    showBomStatus('Save an already mapped BOM alone (only one row)', 'err');
+    return;
+  }
+
+  const btn = document.getElementById('saveBomBtn');
+  btn.disabled = true;
+  showBomStatus('Saving BOM & Raw Materials...', '');
+  try{
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'saveBom',
+        clientName: primaryClient,
+        styles,
+        bomRows: rowsData,
+        rawMaterials
+      })
+    });
+    const result = await res.json();
+    if(!result || result.ok !== true){
+      showBomStatus((result && result.error) || 'Could not save BOM', 'err');
+      return;
+    }
+    cacheClearAll_();
+    await loadOrderData_();
+    bomStyleRows.querySelectorAll('tr').forEach(tr => updateBomStyleStatusRow_(tr, true));
+    const bomSummary = Object.entries(result.boms || {}).map(([k, v]) => `${k}: ${v}`).join(', ');
+    showBomStatus(`Saved | ${result.mappedCount || 0} material row(s) mapped${bomSummary ? ' (' + bomSummary + ')' : ''}`, 'ok');
+    bomMatsAuto = true;
+    setBomLock_(true);
+  }catch(e){
+    showBomStatus('Could not save - check connection', 'err');
+  }finally{
+    btn.disabled = document.getElementById('editBomBtn').style.display !== 'none';
+  }
+});
+
+let mrSeq = 0;
+let mrData = null; // chuni hui BOM ke material
+function showMatReq_(){
+  const body = document.getElementById('mrRows');
+  body.innerHTML = '';
+  const qty = Number(document.getElementById('mrQty').value);
+  if(!mrData || !(qty > 0)) return;
+  mrData.materials.forEach(m => {
+    const per = Number(m.qtyPerBag) || 0;
+    const tr = document.createElement('tr');
+    [m.rowCode, m.rowName, m.storeUnit, per, Math.round(per * qty * 1000) / 1000].forEach(v => { tr.insertCell().textContent = v; });
+    body.appendChild(tr);
+  });
+}
+async function loadMatReq_(){
+  const inp = document.getElementById('mrBomId');
+  const id = bomIdKey_(inp.value);
+  inp.value = id;
+  const info = document.getElementById('mrInfo');
+  const seq = ++mrSeq;
+  mrData = null;
+  showMatReq_();
+  info.style.color = 'var(--muted)';
+  const showErr = t => { info.textContent = t; info.style.color = '#f87171'; };
+  info.textContent = id ? 'Loading...' : '';
+  if(!id) return;
+  try{
+    const d = await (await fetch(SCRIPT_URL + '?action=bomget&bomId=' + encodeURIComponent(id))).json();
+    if(seq !== mrSeq) return;
+    if(!d || !d.materials){ showErr((d && d.error) || 'Could not load BOM'); return; }
+    if(!d.materials.length){
+      const exists = d.client || d.style || bomIdsFor_().includes(id);
+      showErr(exists ? 'BOM is not mapped: ' + id : 'BOM ID not found: ' + id);
+      return;
+    }
+    mrData = d;
+    info.textContent = `${d.client} | ${d.style} | ${d.bomId}`;
+    showMatReq_();
+  }catch(e){
+    if(seq === mrSeq) showErr('Could not load - check connection');
+  }
+}
+document.getElementById('mrBomId').addEventListener('change', loadMatReq_);
+document.getElementById('mrQty').addEventListener('input', showMatReq_);
+
+document.getElementById('bkBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('bkBtn');
+  const out = document.getElementById('bkStatusText');
+  const show = (t, color)=>{ out.textContent = t; out.style.color = color || 'var(--muted)'; };
+  const body = {
+    erp: document.getElementById('bkErp').checked,
+    status: document.getElementById('bkStatus').checked,
+    link: document.getElementById('bkLink').value.trim()
+  };
+  if(!body.erp && !body.status) return show('Select at least one option', '#f87171');
+  if(!body.link) return show('Backup Google Sheet link is required', '#f87171');
+  const call = async extra => {
+    const d = await (await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ ...body, ...extra }) })).json();
+    if(!d || d.ok !== true || !d.sheets) throw new Error((d && d.error) || 'Please deploy the latest Apps Script');
+    return d;
+  };
+  const lines = d => d.sheets.map(s => `${s.sheet}: ${s.rows} row(s)`).join('\n');
+  btn.disabled = true;
+  show('Checking...');
+  try{
+    const p = await call({ action: 'backupPreview' });
+    if(!p.ids.length) return show('No closed orders found');
+    if(!confirm(`${p.ids.length} order(s) will be moved to the backup sheet and DELETED from ERP.\n\n${lines(p)}\n\nContinue?`)) return show('Cancelled');
+    show('Moving data...');
+    const d = await call({ action: 'backupRun', ids: p.ids });
+    show(`Done | ${d.ids.length} order(s) moved\n${lines(d)}`, '#4ade80');
+    cacheClearAll_();
+    await loadOrderData_();
+  }catch(e){
+    show(e.message || 'Could not complete - check connection', '#f87171');
+  }finally{
+    btn.disabled = false;
+  }
+});
+
+function stylesFor_(el){
+  // chune hue client ke hi item (Create Order aur BOM dono me)
+  const inp = el.matches('.bomStyleInp') ? el.closest('tr').querySelector('.bomClientInp') : document.getElementById('clientName');
+  const k = inp.value.trim().toUpperCase();
+  return k ? (orderData.styles[k] || []) : orderData.all;
+}
+function bomIdsFor_(){
+  const list = (orderData.bomRecords || []).map(r => bomIdKey_(r.bomId)).filter(Boolean);
+  return [...new Set(list)].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+}
+function applyOrderData_(d){
+  if(!d || !d.clients) return;
+  orderData.clients = d.clients;
+  orderData.styles = d.styles || {};
+  orderData.ids = d.ids || [];
+  orderData.boms = d.boms || {};
+  orderData.bomRecords = Array.isArray(d.bomRecords) ? d.bomRecords : [];
+  orderData.all = [...new Set(Object.values(orderData.styles).flat())].sort((a, b) => a.localeCompare(b));
+  orderRows.querySelectorAll('tr').forEach(updateBomLookupForRow_);
+  bomStyleRows.querySelectorAll('tr').forEach(tr => updateBomStyleStatusRow_(tr, false));
+}
+async function loadOrderData_(){
+  const c = cacheGet_('orderlist');
+  if(c) applyOrderData_(c);
+  try{
+    const d = await (await fetch(SCRIPT_URL + '?action=orderlist')).json();
+    cacheSet_('orderlist', d);
+    applyOrderData_(d);
+  }catch(e){}
+}
+loadOrderData_();
+
+function updateBomLookupForRow_(tr){
+  if(!tr) return;
+  const inp = tr.querySelector('.oItem');
+  const remarkEl = tr.querySelector('.bomRemark');
+  if(!inp || !remarkEl) return;
+  const key = styleName_(inp.value);
+  if(!key){
+    remarkEl.textContent = '';
+    remarkEl.className = 'bomRemark';
+    return;
+  }
+  const bomNo = orderData.boms[key];
+  if(bomNo){
+    remarkEl.textContent = `BOM Found: ${bomNo}`;
+    remarkEl.className = 'bomRemark found';
+  }else{
+    remarkEl.textContent = 'Remark: BOM ID not found for this style — a new BOM ID will be created when the order is created.';
+    remarkEl.className = 'bomRemark missing';
+  }
+}
+
+function addOrderRow(){
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" class="oItem" placeholder="Style Name" autocapitalize="characters" autocomplete="off" spellcheck="false"></td>
+    <td><input type="number" class="oQty" placeholder="0" min="1"></td>
+    <td>
+      <div class="priceRemarkWrap">
+        <input type="number" class="oPrice" placeholder="0" min="0" step="any">
+        <span class="bomRemark"></span>
+      </div>
+    </td>
+    <td><button type="button" class="rmBtn" title="Remove row">&times;</button></td>
+  `;
+  const oItemEl = tr.querySelector('.oItem');
+  oItemEl.addEventListener('change', (e)=>{
+    e.target.value = styleName_(e.target.value);
+    updateBomLookupForRow_(tr);
+  });
+  oItemEl.addEventListener('input', (e)=>{
+    const el = e.target;
+    const up = el.value.toUpperCase();
+    if(up !== el.value){
+      const pos = el.selectionStart;
+      el.value = up;
+      try{ el.setSelectionRange(pos, pos); }catch(x){}
+    }
+    updateBomLookupForRow_(tr);
   });
   tr.querySelector('.rmBtn').addEventListener('click', ()=>{
     if(orderRows.children.length > 1) tr.remove();
@@ -947,6 +1653,7 @@ function addOrderRow(){
 }
 ['clientName', 'clientPO'].forEach(id => {
   const el = document.getElementById(id);
+  if(!el) return;
   el.setAttribute('autocapitalize', 'characters');
   el.setAttribute('autocomplete', 'off');
   el.addEventListener('input', ()=>{
@@ -989,9 +1696,15 @@ function refreshContractor(){
   setGroupLabel();
   const activeBtn = stageTabs.querySelector('.tab.active');
   if(activeBtn) activeStageBadge.textContent = 'Stage: ' + activeBtn.textContent.trim();
+  const isBom = stageEl.value === 'BOM', isMat = stageEl.value === 'MatReq', isBackup = stageEl.value === 'Backup';
+  document.body.classList.toggle('view-bom', isBom);
+  document.body.classList.toggle('view-matreq', isMat);
+  document.body.classList.toggle('view-backup', isBackup);
+  if(isBom || isMat || isBackup) return;
   const isOrder = stageEl.value === 'Order';
   const byName = BY_LABEL[stageEl.value];
   document.getElementById('byBox').style.display = byName ? '' : 'none';
+  document.getElementById('slipBox').style.display = byName ? '' : 'none';
   if(byName){
     document.getElementById('byLabel').textContent = byName + ' *';
     document.getElementById('byInput').placeholder = byName;
@@ -1010,14 +1723,16 @@ function refreshContractor(){
 }
 
 const tabData = {};
-const TAB_FIELDS = ['entryDate','byInput','fFrom','fTo','fUid','fContractor'];
+const TAB_FIELDS = ['entryDate','byInput','fFrom','fTo','fUid','fContractor','slipInput','fSlip'];
 function saveTab(){
+  if(['BOM','MatReq','Backup'].includes(stageEl.value)) return;
   tabData[stageEl.value] = {
     values: TAB_FIELDS.map(id => document.getElementById(id).value),
     rows: [...itemRows.children]
   };
 }
 function loadTab(){
+  if(['BOM','MatReq','Backup'].includes(stageEl.value)) return;
   const d = tabData[stageEl.value];
   TAB_FIELDS.forEach((id, i) => {
     const el = document.getElementById(id);
@@ -1053,6 +1768,7 @@ const PENDING = {
 };
 function hasPending_(){ return !!PENDING[stageEl.value]; }
 function showPane_(){
+  if(['BOM','MatReq','Backup'].includes(stageEl.value)) return;
   const has = hasPending_();
   const isOrder = stageEl.value === 'Order';
   const view = ((!has && recPane === 'pendingCard') || (!isOrder && recPane === 'revisePane')) ? 'recordsPane' : recPane;
@@ -1068,29 +1784,6 @@ recTabs.addEventListener('click', (e)=>{
   recPane = btn.dataset.pane;
   showPane_();
 });
-
-let orderData = { clients: [], styles: {}, all: [], ids: [] };
-function stylesFor_(){
-  const k = document.getElementById('clientName').value.trim().toUpperCase();
-  return orderData.styles[k] || orderData.all;
-}
-function applyOrderData_(d){
-  if(!d || !d.clients) return;
-  orderData.clients = d.clients;
-  orderData.styles = d.styles || {};
-  orderData.ids = d.ids || [];
-  orderData.all = [...new Set(Object.values(orderData.styles).flat())].sort((a, b) => a.localeCompare(b));
-}
-async function loadOrderData_(){
-  const c = cacheGet_('orderlist');
-  if(c) applyOrderData_(c);
-  try{
-    const d = await (await fetch(SCRIPT_URL + '?action=orderlist')).json();
-    cacheSet_('orderlist', d);
-    applyOrderData_(d);
-  }catch(e){}
-}
-loadOrderData_();
 
 let pendRows = [];
 let cutIds = [];
@@ -1225,6 +1918,8 @@ function resetFilter(){
   filterWrap.style.display = 'none';
   filterBody.innerHTML = '';
   filterStatus.textContent = '';
+  document.getElementById('fSlipBox').style.display = BY_LABEL[stageEl.value] ? '' : 'none';
+  document.getElementById('slipWrap').style.display = 'none';
 }
 
 filterBtn.addEventListener('click', async ()=>{
@@ -1236,13 +1931,15 @@ filterBtn.addEventListener('click', async ()=>{
     filterStatus.textContent = 'Invalid date format (use dd/mm/yyyy)'; return;
   }
   filterBtn.disabled = true;
+  document.getElementById('slipWrap').style.display = 'none';
   filterStatus.textContent = 'Loading...';
   try{
     const q = new URLSearchParams({
       action: 'list', stage,
       from: parseDate_(fFrom.value), to: parseDate_(fTo.value),
       uid: document.getElementById('fUid').value.trim().toUpperCase(),
-      contractor: hasContractor ? fContractor.value.trim() : ''
+      contractor: hasContractor ? fContractor.value.trim() : '',
+      slip: BY_LABEL[stage] ? document.getElementById('fSlip').value.trim().toUpperCase() : ''
     });
     const res = await fetch(SCRIPT_URL + '?' + q.toString());
     const data = await res.json();
@@ -1262,9 +1959,14 @@ filterBtn.addEventListener('click', async ()=>{
         ? [['Date','date'],['Order ID','uid'],[GROUP_LABEL[stage],'contractor'],['Qty','qty']]
         : [['Date','date'],['Order ID','uid'],['Qty','qty']];
 
+    if(BY_LABEL[stage]) cols.splice(2, 0, ['Slip Number','slip']);
+
     filterHead.innerHTML = '<tr>' + cols.map(c => `<th>${c[0]}</th>`).join('') + '</tr>';
     filterBody.innerHTML = rows.map(r => '<tr>' + cols.map(c => `<td class="${cellClass_(c[1])}">${esc(c[1] === 'date' ? dmy_(r.date) : r[c[1]])}</td>`).join('') + '</tr>').join('');
     filterWrap.style.display = rows.length ? '' : 'none';
+    const slips = (data && data.slips) || [];
+    document.getElementById('slipBody').innerHTML = slips.map(s => `<tr><td>${esc(s.slip)}</td><td class="nw">${esc(s.uid)}</td><td class="num">${s.load}</td><td class="num">${s.offload}</td><td class="num">${s.load - s.offload}</td></tr>`).join('');
+    document.getElementById('slipWrap').style.display = slips.length ? '' : 'none';
 
     const total = rows.reduce((t, r) => t + (Number(r.qty) || 0), 0);
     filterStatus.textContent = rows.length ? `${rows.length} record(s) | Total Qty: ${total}` : 'No records found';
@@ -1302,7 +2004,9 @@ async function dlRows_(stage){
   });
   const data = await (await fetch(SCRIPT_URL + '?' + q.toString())).json();
   if(data && data.error) throw new Error(stage + ': ' + data.error);
-  return (data && data.rows) || [];
+  const rows = (data && data.rows) || [];
+  rows.slips = (data && data.slips) || [];
+  return rows;
 }
 document.getElementById('dlBtn').addEventListener('click', async ()=>{
   const btn = document.getElementById('dlBtn');
@@ -1323,8 +2027,21 @@ document.getElementById('dlBtn').addEventListener('click', async ()=>{
       const body = lists[i].map(r => [dmy_(r.date), r.uid, r.client, r.item, Number(r.qty) || 0, r.contractor || '']);
       const ws = XLSX.utils.aoa_to_sheet([head, ...body]);
       ws['!cols'] = [{wch:13},{wch:14},{wch:24},{wch:26},{wch:12},{wch:22}];
+      if(BY_LABEL[name]){
+        XLSX.utils.sheet_add_aoa(ws, [['SLIP NUMBER'], ...lists[i].map(r => [r.slip || ''])], { origin: 'G1' });
+        ws['!cols'].push({wch:16});
+      }
       XLSX.utils.book_append_sheet(wb, ws, name);
     });
+    const slipMap = {};
+    lists.forEach(l => (l.slips || []).forEach(s => { slipMap[s.slip + '|' + s.uid] = s; }));
+    const slipList = Object.values(slipMap);
+    if(slipList.length){
+      const ws = XLSX.utils.aoa_to_sheet([['SLIP NUMBER','ORDER ID','LOADING QTY','OFFLOAD QTY','PENDING QTY'],
+        ...slipList.map(s => [s.slip, s.uid, s.load, s.offload, s.load - s.offload])]);
+      ws['!cols'] = [{wch:16},{wch:14},{wch:14},{wch:14},{wch:14}];
+      XLSX.utils.book_append_sheet(wb, ws, 'Slip Summary');
+    }
     const part = (dFrom.value.trim() || 'start').replace(/\//g, '-') + '_to_' + (dTo.value.trim() || 'end').replace(/\//g, '-');
     XLSX.writeFile(wb, `Records_${stages.length === 1 ? stages[0] : 'Selected'}_${part}.xlsx`);
     st.textContent = `Excel downloaded | ${stages.length} sheet(s) | ${lists.reduce((t, l) => t + l.length, 0)} record(s)`;
@@ -1334,7 +2051,6 @@ document.getElementById('dlBtn').addEventListener('click', async ()=>{
     btn.disabled = false;
   }
 });
-
 
 // ---- Order: Revise ----
 (function(){
@@ -1458,6 +2174,7 @@ submitBtn.addEventListener('click', async ()=>{
       }
       orderItems.push({ item, qty, price });
     }
+
     submitBtn.disabled = true;
     showStatus('Saving...', '');
     try{
@@ -1475,9 +2192,14 @@ submitBtn.addEventListener('click', async ()=>{
       if(result && result.ok === false){ showStatus(result.error || 'Could not save', 'err'); return; }
       cacheClearAll_();
       loadOrderData_();
-      showStatus(`${orderItems.length} item(s) saved - Order`, 'ok');
+      showStatus(`${orderItems.length} item(s) saved`, 'ok');
       if(result && result.uids && result.uids.length){
-        const lines = result.uids.map((u, i) => `${u} | ${clientName} | ${orderItems[i] ? orderItems[i].item : ''} | ${orderItems[i] ? orderItems[i].qty : ''}`);
+        const lines = result.uids.map((u, i) => {
+          const itm = orderItems[i] ? orderItems[i].item : '';
+          const qty = orderItems[i] ? orderItems[i].qty : '';
+          const bom = (result.boms && result.boms[itm]) ? ` | ${result.boms[itm]}` : '';
+          return `${u} | ${clientName} | ${itm} | ${qty}${bom}`;
+        });
         uidCopyText = lines.join('\n');
         document.getElementById('uidList').innerHTML = lines.map(l => `<div>${esc(l)}</div>`).join('');
         document.getElementById('uidCopyBtn').textContent = 'Copy';
@@ -1555,6 +2277,9 @@ submitBtn.addEventListener('click', async ()=>{
     }
   }
 
+  const slipEl = document.getElementById('slipInput');
+  const slip = BY_LABEL[stage] ? slipEl.value.trim().toUpperCase() : '';
+
   submitBtn.disabled = true;
   showStatus('Saving...', '');
   rows.forEach(tr => tr.querySelector('.qty').classList.remove('bad'));
@@ -1563,7 +2288,7 @@ submitBtn.addEventListener('click', async ()=>{
     const res = await fetch(SCRIPT_URL, {
       method: 'POST',
       body: JSON.stringify({
-        date, stage, by,
+        date, stage, by, slip,
         items: items.map(i => ({ uid: i.uid, qty: i.qty, contractor: i.contractor }))
       })
     });
@@ -1573,7 +2298,9 @@ submitBtn.addEventListener('click', async ()=>{
       showStatus((result && result.error) || 'Could not save - entry not confirmed', 'err'); return;
     }
     cacheClearAll_();
-    showStatus(`Submit Done - ${items.length} item(s) saved - ${stage}`, 'ok');
+    if(slip && !result.slipSaved) showStatus('Saved without Slip Number - please deploy the latest Apps Script', 'err');
+    else showStatus(`Submit Done - ${items.length} item(s) saved - ${stage}`, 'ok');
+    slipEl.value = '';
     loadPending();
     itemRows.innerHTML = '';
     addRow();
@@ -1617,15 +2344,17 @@ function offloadGroupsFor_(tr){
 function groupList_(el){
   if(el && el.classList && el.classList.contains('rowCon') && stageEl.value === 'Offload') return offloadGroupsFor_(el.closest('tr'));
   if(el && el.matches && el.matches('#itemRows .uid')) return entryIds_();
-  if(el && el.id === 'clientName') return orderData.clients;
+  if(el && (el.id === 'clientName' || (el.matches && el.matches('.bomClientInp')))) return orderData.clients;
+  if(el && el.matches && el.matches('.bomIdInp')) return bomIdsFor_();
   if(el && (el.id === 'dUid' || el.id === 'reUid')) return orderData.ids;
-  if(el && el.matches && el.matches('#orderRows .oItem')) return stylesFor_();
+  if(el && el.matches && el.matches('#orderRows .oItem, .bomStyleInp')) return stylesFor_(el);
+  if(el && el.matches && el.matches('.rmCode')) return rawMaterialMaster.map(m => m.code);
   if(el && el.id === 'pFUid') return pendOptions.uid;
   if(el && el.id === 'pFGroup') return pendOptions.group;
   if(el && el.id === 'byInput') return (groups.LoadOffload || []).slice().sort((a, b) => a.localeCompare(b));
   return (groups[GROUP_KEY[stageEl.value]] || []).slice().sort((a, b) => a.localeCompare(b));
 }
-function isGroupInput_(el){ return !!el && !!el.matches && el.matches('#itemRows .uid, .rowCon, #fContractor, #byInput, #pFUid, #pFGroup, #clientName, #orderRows .oItem, #dUid, #reUid'); }
+function isGroupInput_(el){ return !!el && !!el.matches && el.matches('#itemRows .uid, .rowCon, #fContractor, #byInput, #pFUid, #pFGroup, #clientName, .bomIdInp, .bomClientInp, .bomStyleInp, #orderRows .oItem, .rmCode, #dUid, #reUid'); }
 function closeDD(){ dd.style.display = 'none'; ddInput = null; }
 function placeDD(){
   if(!ddInput) return;
@@ -1637,7 +2366,6 @@ function placeDD(){
   dd.style.bottom = up ? (window.innerHeight - r.top) + 'px' : '';
 }
 function openDD(el, search){
-  // Sabhi dropdown: list tabhi dikhe jab type karo (focus/click par nahi)
   if(!search){
     if(ddInput === el && ddTouched) search = true;
     else { closeDD(); return; }
@@ -1657,7 +2385,7 @@ function pick_(name){
   el.value = name;
   el.classList.remove('bad');
   el.dispatchEvent(new Event('input', { bubbles: true }));
-  if(el.matches('#itemRows .uid, #orderRows .oItem')) el.dispatchEvent(new Event('change', { bubbles: true }));
+  if(el.matches('#itemRows .uid, #orderRows .oItem, .bomIdInp, .bomClientInp, .bomStyleInp, .rmCode')) el.dispatchEvent(new Event('change', { bubbles: true }));
   closeDD();
 }
 document.addEventListener('focusin', (e)=>{ if(isGroupInput_(e.target)) openDD(e.target, false); });
@@ -1691,7 +2419,7 @@ document.addEventListener('keydown', (e)=>{
   }else if(e.key === 'Enter'){
     e.preventDefault(); pick_(items[ddIndex]?.textContent || '');
   }else if(e.key === 'Tab'){
-    if(ddTouched && ddInput.value.trim() && !ddInput.matches('#clientName, #orderRows .oItem, #dUid, #reUid')) pick_(items[ddIndex]?.textContent || '');
+    if(ddTouched && ddInput.value.trim() && !ddInput.matches('#clientName, .bomIdInp, .bomClientInp, .bomStyleInp, #orderRows .oItem, .rmCode, #dUid, #reUid')) pick_(items[ddIndex]?.textContent || '');
   }else if(e.key === 'Escape'){
     closeDD();
   }
@@ -1701,14 +2429,14 @@ window.addEventListener('resize', placeDD);
 
 (async ()=>{
   const cachedMasters = cacheGet_('masters');
-  if(cachedMasters && cachedMasters.groups){
-    groups = cachedMasters.groups;
+  if(cachedMasters){
+    applyMastersData_(cachedMasters);
     if(isGroupInput_(document.activeElement)) openDD(document.activeElement, false);
   }
   try{
     const data = await (await fetch(SCRIPT_URL + '?action=masters')).json();
     cacheSet_('masters', data);
-    groups = (data && data.groups) || {};
+    applyMastersData_(data);
     if(isGroupInput_(document.activeElement)) openDD(document.activeElement, false);
   }catch(e){}
 })();
@@ -1716,10 +2444,10 @@ window.addEventListener('resize', placeDD);
 function parseDate_(t){
   t = String(t).trim();
   let y, mo, d;
-  let m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(t);
+  let m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(t);
   if(m){ y = +m[1]; mo = +m[2]; d = +m[3]; }
   else{
-    m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/.exec(t);
+    m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/.exec(t);
     if(!m) return '';
     d = +m[1]; mo = +m[2]; y = +m[3];
     if(y < 100) y += 2000;
@@ -1733,7 +2461,7 @@ function setVal_(el, raw){
   if(el.type === 'number') v = v.replace(/[^0-9.]/g, '');
   el.value = v;
   el.dispatchEvent(new Event('input', { bubbles: true }));
-  if(el.classList.contains('uid')) el.dispatchEvent(new Event('change', { bubbles: true }));
+  if(el.classList.contains('uid') || el.classList.contains('bomIdInp')) el.dispatchEvent(new Event('change', { bubbles: true }));
 }
 function rowInputs_(tr){ return [...tr.querySelectorAll('input')].filter(i => i.offsetParent !== null); }
 
@@ -1752,9 +2480,9 @@ document.addEventListener('paste', (e)=>{
   }
 
   const tbody = el.closest('tbody');
-  if(tbody === itemRows || tbody === orderRows){
+  if(tbody === itemRows || tbody === orderRows || tbody === bomStyleRows || tbody === bomTabMaterialRows){
     e.preventDefault();
-    const addFn = tbody === itemRows ? addRow : addOrderRow;
+    const addFn = tbody === itemRows ? addRow : (tbody === orderRows ? addOrderRow : (tbody === bomStyleRows ? addBomStyleRow : addBomTabMaterialRow));
     const lines = text.replace(/\r/g, '').split('\n');
     if(lines.length > 1 && lines[lines.length - 1] === '') lines.pop();
     const startTr = el.closest('tr');
@@ -1810,7 +2538,7 @@ document.getElementById('refreshBtn').addEventListener('click', ()=>{
 </script>
 <script>
 (function(){
-const TAB_LIST = [['Order','Create Order'],['Cutting','Cutting'],['Loading','Loading'],['Offload','Offload'],['Finishing','Finishing'],['FG','FG'],['Dispatch','Dispatch']];
+const TAB_LIST = [['Order','Create Order'],['BOM','BOM'],['MatReq','Material Requirement'],['Cutting','Cutting'],['Loading','Loading'],['Offload','Offload'],['Finishing','Finishing'],['FG','FG'],['Dispatch','Dispatch']];
 const KEY = 'bagErpAuth';
 const $ = id => document.getElementById(id);
 const Auth = { token: '', user: null, expiredFlag: false, mode: 'login' };
@@ -1818,7 +2546,6 @@ Auth.can = tab => !!Auth.user && (Auth.user.role === 'ADMIN' || Auth.user.tabs.i
 const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cleanId = v => String(v).toUpperCase().replace(/\s+/g, '_').replace(/[^A-Z0-9_.-]/g, '');
 
-// ---- storage (token hi save hota hai, password nahi) ----
 function saveAuth_(remember){
   const s = JSON.stringify({ token: Auth.token, user: Auth.user });
   (remember ? localStorage : sessionStorage).setItem(KEY, s);
@@ -1836,12 +2563,11 @@ Auth.expired = function(){
   location.reload();
 };
 
-// ---- har request me token apne aap jud jata hai ----
 const _fetch = window.fetch.bind(window);
 window.fetch = function(url, opts){
   if(typeof url === 'string' && url.indexOf(SCRIPT_URL) === 0 && Auth.token){
     const need = /[?&]action=orderlist/.test(url) ? 'Order' : (/[?&]stage=CuttingEntry/.test(url) ? 'Cutting' : '');
-    if(need && !Auth.can(need)) return Promise.resolve(new Response('{}', { headers: { 'Content-Type': 'application/json' } }));
+    if(need && !Auth.can(need) && !(need === 'Order' && (Auth.can('BOM') || Auth.can('MatReq')))) return Promise.resolve(new Response('{}', { headers: { 'Content-Type': 'application/json' } }));
     if(opts && opts.method === 'POST' && typeof opts.body === 'string'){
       try{ const b = JSON.parse(opts.body); b.token = Auth.token; opts = Object.assign({}, opts, { body: JSON.stringify(b) }); }catch(e){}
     }else{
@@ -1855,7 +2581,6 @@ window.fetch = function(url, opts){
   return _fetch(url, opts);
 };
 
-// ---- login screen ----
 function setMsg_(text, ok){ const m = $('authMsg'); m.textContent = text || ''; m.className = 'authMsg' + (ok ? ' ok' : ''); }
 function showAuth_(mode, msg){
   Auth.mode = mode;
@@ -1914,19 +2639,18 @@ $('authForm').addEventListener('submit', async (e)=>{
   }
 });
 
-// ---- app start (sirf login ke baad) ----
 let started = false;
 function enterApp_(){
   if(started) return;
   const u = Auth.user;
   $('authOverlay').classList.remove('show');
   document.body.classList.remove('auth-pending');
-  $('userChip').textContent = u.id + ' \u00b7 ' + u.role;
+  $('userChip').textContent = u.id + ' · ' + u.role;
   $('tbUser').style.display = '';
   const stageTabs = $('stageTabs');
   stageTabs.querySelectorAll('.tab').forEach(b => {
     const s = b.dataset.stage;
-    b.style.display = s === 'Users' ? (u.role === 'ADMIN' ? '' : 'none') : (Auth.can(s) ? '' : 'none');
+    b.style.display = (s === 'Users' || s === 'Backup') ? (u.role === 'ADMIN' ? '' : 'none') : (Auth.can(s) ? '' : 'none');
     b.classList.remove('active');
   });
   const first = TAB_LIST.map(t => t[0]).find(t => Auth.can(t));
@@ -1936,7 +2660,6 @@ function enterApp_(){
   window.__firstStage = first;
   window.__startApp();
   bindUsers_(stageTabs);
-  // background me permission dobara check (admin ne badla ho to reload)
   _fetch(SCRIPT_URL + '?action=whoami&token=' + encodeURIComponent(Auth.token)).then(r => r.json()).then(d => {
     if(d && d.auth === false) return Auth.expired();
     if(d && d.ok && d.user && JSON.stringify(d.user) !== JSON.stringify(Auth.user)){
@@ -1946,7 +2669,7 @@ function enterApp_(){
     }
   }).catch(()=>{});
 }
-// ---- apna password badlo ----
+
 (function(){
   const m = $('cpModal'), msg = $('cpMsg'), ids = ['cpOld', 'cpNew', 'cpNew2'];
   const say = (t, ok) => { msg.textContent = t || ''; msg.className = 'authMsg' + (ok ? ' ok' : ''); };
@@ -1978,7 +2701,6 @@ $('logoutBtn').addEventListener('click', ()=>{
   location.reload();
 });
 
-// ---- Users tab (sirf Admin) ----
 function bindUsers_(stageTabs){
   if(Auth.user.role !== 'ADMIN') return;
   const body = document.body;
@@ -2104,7 +2826,6 @@ function bindUsers_(stageTabs){
   });
 }
 
-// ---- boot ----
 (async function boot(){
   let note = '';
   try{ note = sessionStorage.getItem('bagNote') || ''; sessionStorage.removeItem('bagNote'); }catch(e){}
